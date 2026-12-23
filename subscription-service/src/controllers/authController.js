@@ -27,4 +27,9 @@ function logout(req, res) {
   res.json({ message: 'Sampai jumpa.' });
 }
 
-module.exports = { register, login, me, updateMe, logout };
+const changePassword = asyncHandler(async (req, res) => {
+  await authService.changePassword(req.user.id, req.body || {});
+  res.json({ message: 'Password berhasil diubah.' });
+});
+
+module.exports = { register, login, me, updateMe, logout, changePassword };

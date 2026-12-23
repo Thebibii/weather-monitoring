@@ -121,3 +121,26 @@ test('event weather.updated membuat notifikasi dan idempoten', async () => {
   const titles = list.body.data.map((n) => n.title);
   assert.ok(titles.includes('Cuaca Kota Padang diperbarui'));
 });
+
+test('ganti password butuh password saat ini yang benar', async () => {
+  await request(app)
+    .patch('/auth/password')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ current_password: 'salahpassword', new_password: 'passwordbaru123' })
+    .expect(401);
+
+  await request(app)
+    .patch('/auth/password')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ current_password: 'password123', new_password: 'passwordbaru123' })
+    .expect(200);
+
+  await request(app)
+    .post('/auth/login')
+    .send({ email: 'demo@example.com', password: 'password123' })
+    .expect(401);
+  await request(app)
+    .post('/auth/login')
+    .send({ email: 'demo@example.com', password: 'passwordbaru123' })
+    .expect(200);
+});

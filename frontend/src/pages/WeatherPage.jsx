@@ -129,8 +129,8 @@ export default function WeatherPage() {
 
   function requireLogin() {
     if (user) return true;
-    setNotice('Login dulu untuk menyimpan favorit dan langganan.');
-    navigate('/profil');
+    const next = encodeURIComponent(window.location.pathname + window.location.search);
+    navigate('/masuk?next=' + next);
     return false;
   }
 

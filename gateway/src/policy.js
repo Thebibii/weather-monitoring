@@ -13,6 +13,7 @@ const rules = [
   { methods: ['POST'], path: /^\/api\/auth\/(register|login)$/, access: 'public' },
   { methods: ['GET', 'PATCH'], path: /^\/api\/auth\/me$/, access: 'login' },
   { methods: ['POST'], path: /^\/api\/auth\/logout$/, access: 'login' },
+  { methods: ['PATCH'], path: /^\/api\/auth\/password$/, access: 'login' },
   { methods: READ, path: /^\/api\/favorites\/weather$/, access: 'login' },
   { methods: ALL, path: /^\/api\/favorites(\/\d+(\/subscription)?)?$/, access: 'login' },
   { methods: ALL, path: /^\/api\/notifications(\/\d+\/read)?$/, access: 'login' },

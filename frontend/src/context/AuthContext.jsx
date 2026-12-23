@@ -68,9 +68,13 @@ export function AuthProvider({ children }) {
     return body.data.user;
   }, []);
 
+  const changePassword = useCallback(async (payload) => {
+    await authApi.changePassword(payload);
+  }, []);
+
   return (
     <AuthContext.Provider value={{
-      user, unread, ready, login, register, logout, updateProfile, refreshUnread,
+      user, unread, ready, login, register, logout, updateProfile, changePassword, refreshUnread,
     }}
     >
       {children}

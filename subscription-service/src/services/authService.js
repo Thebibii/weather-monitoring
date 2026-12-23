@@ -71,4 +71,24 @@ async function updateProfile(userId, { name }) {
   return { user: presentUser(user) };
 }
 
-module.exports = { register, login, updateProfile };
+async function changePassword(userId, { current_password, new_password }) {
+  if (!current_password || !new_password) {
+    throw new ValidationError('Password saat ini dan password baru wajib diisi.');
+  }
+  if (String(new_password).length < 8) {
+    throw new ValidationError('Password baru minimal 8 karakter.');
+  }
+  if (String(current_password) === String(new_password)) {
+    throw new ValidationError('Password baru harus berbeda dari password saat ini.');
+  }
+  const user = await userRepository.findByIdWithHash(userId);
+  if (!user || !(await bcrypt.compare(String(current_password), user.password_hash))) {
+    throw new UnauthorizedError('Password saat ini salah.');
+  }
+  const passwordHash = await bcrypt.hash(String(new_password), 10);
+  await userRepository.updatePassword(userId, passwordHash);
+  log('info', 'auth.password_changed', { user_id: userId });
+  return { user: presentUser(user) };
+}
+
+module.exports = { register, login, updateProfile, changePassword };

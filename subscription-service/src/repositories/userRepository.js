@@ -25,4 +25,21 @@ async function updateName(userId, name) {
   return rows[0] || null;
 }
 
-module.exports = { createUser, findByEmail, updateName };
+async function findByIdWithHash(userId) {
+  const { rows } = await pool.query(
+    'SELECT id, name, email, password_hash FROM users WHERE id = $1',
+    [userId]
+  );
+  return rows[0] || null;
+}
+
+async function updatePassword(userId, passwordHash) {
+  await pool.query(
+    'UPDATE users SET password_hash = $2 WHERE id = $1',
+    [userId, passwordHash]
+  );
+}
+
+module.exports = {
+  createUser, findByEmail, updateName, findByIdWithHash, updatePassword,
+};

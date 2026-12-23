@@ -56,7 +56,7 @@ export default function FavoritesPage() {
           Login untuk melihat dan mengelola lokasi favorit.
         </p>
         <Button asChild className="primary page-cta">
-          <Link to="/profil">Masuk</Link>
+          <Link to="/masuk?next=%2Ffavorit">Masuk</Link>
         </Button>
       </Card>
     );

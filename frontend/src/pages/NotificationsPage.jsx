@@ -47,7 +47,7 @@ export default function NotificationsPage() {
           Login untuk melihat notifikasi lokasi yang kamu langganan.
         </p>
         <Button asChild className="primary page-cta">
-          <Link to="/profil">Masuk</Link>
+          <Link to="/masuk?next=%2Fnotifikasi">Masuk</Link>
         </Button>
       </Card>
     );

@@ -9,5 +9,6 @@ router.post('/login', controller.login);
 router.get('/me', requireAuth, controller.me);
 router.patch('/me', requireAuth, controller.updateMe);
 router.post('/logout', requireAuth, controller.logout);
+router.patch('/password', requireAuth, controller.changePassword);
 
 module.exports = router;

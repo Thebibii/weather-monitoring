@@ -11,10 +11,10 @@ const LINKS = [
   { to: '/profil', label: 'Profil', icon: UserRound },
 ];
 
-// Top bar glass melayang: brand kiri, navigasi segmented di tengah,
-// avatar kanan. Di mobile navigasi pindah ke tab bar bawah.
+// Top bar glass: menu aplikasi hanya muncul setelah login. Tamu hanya
+// melihat brand serta tombol Masuk dan Daftar.
 export default function TopBar() {
-  const { user, unread } = useAuth();
+  const { user, unread, ready } = useAuth();
   const initials = user?.name
     ?.split(' ')
     .map((part) => part[0])
@@ -34,35 +34,38 @@ export default function TopBar() {
         </span>
       </Link>
 
-      <nav className="top-nav" aria-label="Navigasi utama">
-        {LINKS.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) => `top-link ${isActive ? 'active' : ''}`}
-          >
-            <Icon size={17} strokeWidth={2.1} aria-hidden="true" />
-            <span>{label}</span>
-            {label === 'Notifikasi' && unread > 0 && (
-              <Badge variant="destructive" className="top-badge">{unread}</Badge>
-            )}
-          </NavLink>
-        ))}
-      </nav>
+      {ready && user && (
+        <nav className="top-nav" aria-label="Navigasi utama">
+          {LINKS.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) => `top-link ${isActive ? 'active' : ''}`}
+            >
+              <Icon size={17} strokeWidth={2.1} aria-hidden="true" />
+              <span>{label}</span>
+              {label === 'Notifikasi' && unread > 0 && (
+                <Badge variant="destructive" className="top-badge">{unread}</Badge>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+      )}
 
-      <Link to="/profil" className="top-profile" aria-label="Profil">
-        {user ? (
-          <>
-            <span className="top-user-name">{user.name}</span>
-            <Avatar className="top-avatar">
-              <AvatarFallback className="avatar-fallback">{initials}</AvatarFallback>
-            </Avatar>
-          </>
-        ) : (
-          <span className="top-login">Masuk</span>
-        )}
-      </Link>
+      {ready && (user ? (
+        <Link to="/profil" className="top-profile" aria-label="Profil">
+          <span className="top-user-name">{user.name}</span>
+          <Avatar className="top-avatar">
+            <AvatarFallback className="avatar-fallback">{initials}</AvatarFallback>
+          </Avatar>
+        </Link>
+      ) : (
+        <div className="top-auth-actions">
+          <Link to="/masuk" className="top-login-ghost">Masuk</Link>
+          <Link to="/daftar" className="top-login">Daftar</Link>
+        </div>
+      ))}
     </header>
   );
 }

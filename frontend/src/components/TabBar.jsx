@@ -1,21 +1,26 @@
 import { NavLink } from 'react-router-dom';
-import { CloudSun, Star, Bell, UserRound } from 'lucide-react';
+import { CloudSun, Star, Bell, UserRound, LogIn } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '../context/AuthContext';
 
-const TABS = [
+const USER_TABS = [
   { to: '/', label: 'Cuaca', icon: CloudSun, end: true },
   { to: '/favorit', label: 'Favorit', icon: Star },
   { to: '/notifikasi', label: 'Notifikasi', icon: Bell },
   { to: '/profil', label: 'Profil', icon: UserRound },
 ];
+const GUEST_TABS = [
+  { to: '/', label: 'Cuaca', icon: CloudSun, end: true },
+  { to: '/masuk', label: 'Masuk', icon: LogIn },
+];
 
-// Tab bar melayang untuk mobile, terhubung router.
+// Tab bar mobile mengikuti status login, sama seperti top bar.
 export default function TabBar() {
-  const { unread } = useAuth();
+  const { user, unread, ready } = useAuth();
+  const tabs = ready && user ? USER_TABS : GUEST_TABS;
   return (
     <nav className="tabbar glass" aria-label="Navigasi utama">
-      {TABS.map(({ to, label, icon: Icon, end }) => (
+      {tabs.map(({ to, label, icon: Icon, end }) => (
         <NavLink
           key={to}
           to={to}
