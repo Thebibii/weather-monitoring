@@ -70,6 +70,11 @@ class OpenMeteoClient
             $lastError ??= $e;
         }
 
+        foreach (($results === [] ? [] : $this->curatedLocations($query)) as $item) {
+            $key = $this->dedupeKey($item);
+            $results[$key] ??= $item;
+        }
+
         if ($results === [] && $lastError !== null) {
             throw $lastError;
         }
@@ -81,7 +86,7 @@ class OpenMeteoClient
             ->take(5)
             ->map(fn (array $item): array => [
                 'id' => $item['id'] ?? null,
-                'name' => $item['name'] ?? '',
+                'name' => $this->displayName($item),
                 'admin1' => $this->cleanAdmin($item['admin1'] ?? null),
                 'admin2' => $this->cleanAdmin($item['admin2'] ?? null),
                 'country' => $item['country'] ?? null,
@@ -228,11 +233,6 @@ class OpenMeteoClient
             $items = array_values($indonesian);
         }
 
-        $exact = array_filter($items, fn (array $item): bool => $this->normalizeName((string) ($item['name'] ?? '')) === $normalizedQuery);
-        if ($exact !== []) {
-            $items = array_values($exact);
-        }
-
         $significant = array_filter($items, fn (array $item): bool => str_starts_with((string) ($item['feature_code'] ?? ''), 'PPLA')
             || ($item['type'] ?? null) === 'administrative'
             || (int) ($item['population'] ?? 0) >= 10000);
@@ -240,7 +240,76 @@ class OpenMeteoClient
             $items = array_values($significant);
         }
 
+        // Kecocokan persis diurutkan pertama oleh rank(), tetapi kandidat
+        // berawalan sama (Padang -> Padang Panjang, Padang Pariaman)
+        // tetap ditampilkan agar pengguna kota tetangga tidak bingung.
+        $relevant = array_filter($items, function (array $item) use ($normalizedQuery): bool {
+            $name = $this->normalizeName((string) ($item['name'] ?? ''));
+            $admin2 = $this->normalizeName((string) ($item['admin2'] ?? ''));
+
+            return str_starts_with($name, $normalizedQuery)
+                || str_starts_with($admin2, $normalizedQuery);
+        });
+        if ($relevant !== []) {
+            $items = array_values($relevant);
+        }
+
         return $items;
+    }
+
+    /**
+     * Kota/kabupaten Sumatera Barat yang tidak selalu muncul sebagai
+     * kandidat awalan dari GeoNames/Nominatim (mis. cari "Padang" tidak
+     * mengembalikan Padang Panjang dan Padang Pariaman).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function curatedLocations(string $query): array
+    {
+        $normalizedQuery = $this->normalizeName($query);
+        $places = [
+            ['name' => 'Padang Panjang', 'admin2' => 'Kota Padang Panjang', 'latitude' => -0.45602, 'longitude' => 100.40521],
+            ['name' => 'Padang Pariaman', 'admin2' => 'Kabupaten Padang Pariaman', 'latitude' => -0.62, 'longitude' => 100.32],
+            ['name' => 'Bukittinggi', 'admin2' => 'Kota Bukittinggi', 'latitude' => -0.30545, 'longitude' => 100.36947],
+            ['name' => 'Batusangkar', 'admin2' => 'Kabupaten Tanah Datar', 'latitude' => -0.45565, 'longitude' => 100.59194],
+            ['name' => 'Payakumbuh', 'admin2' => 'Kota Payakumbuh', 'latitude' => -0.22851, 'longitude' => 100.63252],
+            ['name' => 'Solok', 'admin2' => 'Kota Solok', 'latitude' => -0.79024, 'longitude' => 100.65998],
+            ['name' => 'Pariaman', 'admin2' => 'Kota Pariaman', 'latitude' => -0.62671, 'longitude' => 100.11997],
+        ];
+
+        return array_values(array_filter(array_map(
+            fn (array $place): array => $place + [
+                'id' => null,
+                'admin1' => 'Sumatera Barat',
+                'country' => 'Indonesia',
+                'country_code' => 'ID',
+                'timezone' => 'Asia/Jakarta',
+                'type' => 'administrative',
+                'population' => 10000,
+                'importance' => 0.3,
+            ],
+            array_filter($places, fn (array $place): bool => str_starts_with(
+                $this->normalizeName($place['name']),
+                $normalizedQuery
+            ))
+        )));
+    }
+
+    private function displayName(array $item): string
+    {
+        $name = (string) ($item['name'] ?? '');
+        $admin2 = $this->cleanAdmin($item['admin2'] ?? null);
+        // GeoNames menulis Padangpanjang menyatu, sedangkan admin2-nya
+        // "Kota Padang Panjang". Pakai ejaan admin2 tanpa awalan Kota.
+        if ($admin2 !== null
+            && $this->normalizeName($admin2) === $this->normalizeName($name)
+            && ! str_contains($name, ' ')
+            && preg_match('/^Kota\s+(.+)$/i', $admin2, $matches)
+            && str_contains($matches[1], ' ')) {
+            return trim($matches[1]);
+        }
+
+        return $name;
     }
 
     private function cleanAdmin(?string $value): ?string

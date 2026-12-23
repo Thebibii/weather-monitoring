@@ -42,8 +42,8 @@ return [
     'open_meteo' => [
         'base_url' => env('OPEN_METEO_BASE_URL', 'https://api.open-meteo.com/v1'),
         'geocoding_url' => env('OPEN_METEO_GEOCODING_URL', 'https://geocoding-api.open-meteo.com/v1'),
-        'timeout' => (int) env('OPEN_METEO_TIMEOUT', 5),
-        'retry' => (int) env('OPEN_METEO_RETRY', 2),
+        'timeout' => (int) env('OPEN_METEO_TIMEOUT', 4),
+        'retry' => (int) env('OPEN_METEO_RETRY', 1),
     ],
 ];
 

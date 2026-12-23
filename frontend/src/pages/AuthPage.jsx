@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { CloudSun, LogIn, UserPlus } from 'lucide-react';
+import { CloudSun, LogIn, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +24,12 @@ export default function AuthPage({ mode }) {
   const next = safeNext(params.get('next'));
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    setError('');
+    setShowPassword(false);
+  }, [mode]);
 
   if (ready && user) return <Navigate to={next} replace />;
 
@@ -67,10 +73,10 @@ export default function AuthPage({ mode }) {
         <p className="auth-subtitle">
           {isRegister
             ? 'Daftar untuk menyimpan lokasi favorit dan menerima notifikasi cuaca.'
-            : 'Masuk untuk membuka favorit, langganan, dan notifikasi lo.'}
+            : 'Masuk untuk membuka favorit, langganan, dan notifikasi Anda.'}
         </p>
         {error && <p className="error glass">{error}</p>}
-        <form className="auth" onSubmit={handleSubmit}>
+        <form key={mode} className="auth" onSubmit={handleSubmit}>
           {isRegister && (
             <div className="field">
               <Label htmlFor="auth-name">Nama</Label>
@@ -83,21 +89,35 @@ export default function AuthPage({ mode }) {
           </div>
           <div className="field">
             <Label htmlFor="auth-password">Password</Label>
+            <span className="password-field">
             <Input
               id="auth-password"
               name="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               placeholder={isRegister ? 'Minimal 8 karakter' : 'Password'}
               minLength={isRegister ? 8 : undefined}
               required
               autoComplete={isRegister ? 'new-password' : 'current-password'}
               className="glass-input"
             />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="icon-button password-eye"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+            >
+              {showPassword
+                ? <EyeOff size={17} strokeWidth={2.1} aria-hidden="true" />
+                : <Eye size={17} strokeWidth={2.1} aria-hidden="true" />}
+            </Button>
+            </span>
           </div>
           {isRegister && (
             <div className="field">
               <Label htmlFor="auth-confirm">Ulangi password</Label>
-              <Input id="auth-confirm" name="confirm_password" type="password" placeholder="Ulangi password" minLength={8} required autoComplete="new-password" className="glass-input" />
+              <Input id="auth-confirm" name="confirm_password" type={showPassword ? 'text' : 'password'} placeholder="Ulangi password" minLength={8} required autoComplete="new-password" className="glass-input" />
             </div>
           )}
           <Button type="submit" className="primary" disabled={submitting}>

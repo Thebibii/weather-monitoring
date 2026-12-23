@@ -10,19 +10,23 @@ class LocationSearchTest extends TestCase
             'nominatim.openstreetmap.org/*' => Http::response([]),
             'geocoding-api.open-meteo.com/*' => Http::response([
                 'results' => [[
-                    'id' => 1633070,
-                    'name' => 'Padang',
+                    'id' => 1633419,
+                    'name' => 'Kota Padang',
                     'admin1' => 'Sumatera Barat',
+                    'admin2' => 'Kota Padang',
                     'country' => 'Indonesia',
-                    'latitude' => -0.947083,
-                    'longitude' => 100.417181,
+                    'country_code' => 'ID',
+                    'latitude' => -0.94924,
+                    'longitude' => 100.35427,
                     'timezone' => 'Asia/Jakarta',
+                    'population' => 942938,
+                    'feature_code' => 'PPLA',
                 ]],
             ]),
         ]);
         $this->getJson('/api/locations/search?q=Padang')
             ->assertOk()
-            ->assertJsonPath('data.0.name', 'Padang')
+            ->assertJsonPath('data.0.name', 'Kota Padang')
             ->assertJsonPath('data.0.admin1', 'Sumatera Barat')
             ->assertJsonPath('data.0.timezone', 'Asia/Jakarta');
     }
@@ -117,9 +121,11 @@ class LocationSearchTest extends TestCase
 
         $this->getJson('/api/locations/search?q=Padang')
             ->assertOk()
-            ->assertJsonCount(1, 'data')
+            ->assertJsonCount(3, 'data')
             ->assertJsonPath('data.0.name', 'Kota Padang')
-            ->assertJsonPath('data.0.admin2', 'Kota Padang');
+            ->assertJsonPath('data.0.admin2', 'Kota Padang')
+            ->assertJsonPath('data.1.name', 'Padang Panjang')
+            ->assertJsonPath('data.2.name', 'Padang Pariaman');
     }
 
     public function test_search_finds_regency_via_nominatim(): void

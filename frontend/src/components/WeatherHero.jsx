@@ -1,5 +1,5 @@
 import { RefreshCw, Star, Bell, BellRing, MapPin } from 'lucide-react';
-import { DEGREE, formatTime } from '../lib/format';
+import { DEGREE, formatUpdated } from '../lib/format';
 import { ConditionIcon } from './icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -35,8 +35,8 @@ export default function WeatherHero({
           </p>
           <p className="meta">
             {weather.meta.stale
-              ? `Data terakhir \u00B7 diperbarui ${formatTime(weather.meta.fetched_at)}`
-              : `Diperbarui ${formatTime(weather.meta.fetched_at)}`}
+              ? `Data terakhir \u00B7 diperbarui ${formatUpdated(weather.meta.fetched_at, weather.location.timezone)}`
+              : `Diperbarui ${formatUpdated(weather.meta.fetched_at, weather.location.timezone)}`}
           </p>
         </>
       ) : (

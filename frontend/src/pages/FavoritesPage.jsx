@@ -18,6 +18,7 @@ export default function FavoritesPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [lastRemoved, setLastRemoved] = useState(null);
 
   const load = useCallback(async () => {
     if (!user) {
@@ -43,8 +44,27 @@ export default function FavoritesPage() {
   }
 
   async function remove(item) {
-    await favoritesApi.remove(item.id);
-    load();
+    try {
+      await favoritesApi.remove(item.id);
+      setLastRemoved(item);
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function undoRemove() {
+    if (!lastRemoved) return;
+    try {
+      const body = await favoritesApi.add(lastRemoved);
+      if (lastRemoved.subscribed) {
+        await favoritesApi.setSubscription(body.data.id, true);
+      }
+      setLastRemoved(null);
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   if (ready && !user) {
@@ -66,9 +86,17 @@ export default function FavoritesPage() {
     <section>
       <header className="page-head">
         <h1>Lokasi favorit</h1>
-        <p>Kota yang kamu simpan beserta cuaca terkininya.</p>
+        <p>Kota yang Anda simpan beserta cuaca terkininya.</p>
       </header>
       {error && <p className="error glass">{error}</p>}
+      {lastRemoved && (
+        <p className="notice glass undo-bar">
+          {lastRemoved.name} dihapus dari favorit.
+          <Button type="button" variant="ghost" className="glass-button small" onClick={undoRemove}>
+            Urungkan
+          </Button>
+        </p>
+      )}
       {loading && (
         <div className="favorites-grid" aria-hidden="true">
           <Skeleton className="favorite-skeleton" />
@@ -82,6 +110,9 @@ export default function FavoritesPage() {
             <Star size={18} strokeWidth={2} aria-hidden="true" />
             Belum ada favorit. Simpan lokasi dari halaman Cuaca.
           </p>
+          <Button asChild className="primary page-cta">
+            <Link to="/">Cari kota</Link>
+          </Button>
         </Card>
       )}
       <div className="favorites-grid">

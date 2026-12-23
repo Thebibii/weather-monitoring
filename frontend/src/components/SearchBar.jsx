@@ -1,4 +1,4 @@
-import { Search, MapPin, ChevronRight, LoaderCircle } from 'lucide-react';
+import { Search, MapPin, ChevronRight, LoaderCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,6 +21,18 @@ export default function SearchBar({ query, setQuery, results, searching, onSearc
           disabled={searching}
           className="search-input"
         />
+        {query && !searching && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="icon-button search-clear"
+            onClick={() => setQuery('')}
+            aria-label="Hapus teks pencarian"
+          >
+            <X size={16} strokeWidth={2.2} aria-hidden="true" />
+          </Button>
+        )}
         {(query || searching) && (
           <Button type="submit" className="search-submit" disabled={searching}>
             {searching ? 'Mencari...' : 'Cari'}

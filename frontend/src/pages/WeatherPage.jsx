@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { CircleAlert, CircleCheck } from 'lucide-react';
+import { CircleAlert, CircleCheck, SearchX, RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { weatherApi } from '../api/weather';
 import { favoritesApi } from '../api/favorites';
@@ -9,6 +10,8 @@ import WeatherHero from '../components/WeatherHero';
 import SearchBar from '../components/SearchBar';
 import Forecast from '../components/Forecast';
 import { skyTheme } from '../components/icons';
+
+const PENDING_ACTION_KEY = 'pending-weather-action';
 
 const DEFAULT_LOCATION = {
   id: 1633419,
@@ -69,6 +72,8 @@ export default function WeatherPage() {
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
   const [favorites, setFavorites] = useState([]);
+  const [favoritesReady, setFavoritesReady] = useState(false);
+  const pendingHandled = useRef(false);
 
   const loadWeather = useCallback(async (loc, refresh = false) => {
     setLoading(true);
@@ -78,7 +83,9 @@ export default function WeatherPage() {
       setWeather(body.data);
       setTheme(skyTheme(body.data));
       if (refresh) {
-        setNotice('Cuaca diperbarui. Notifikasi dikirim ke pelanggan lokasi ini.');
+        setNotice(user
+          ? 'Cuaca diperbarui. Notifikasi dikirim ke pengguna yang berlangganan kota ini.'
+          : 'Cuaca diperbarui.');
         setTimeout(refreshUnread, 1200);
       }
     } catch (err) {
@@ -86,11 +93,12 @@ export default function WeatherPage() {
     } finally {
       setLoading(false);
     }
-  }, [setTheme, refreshUnread]);
+  }, [setTheme, refreshUnread, user]);
 
   const loadFavorites = useCallback(async () => {
     if (!user) {
       setFavorites([]);
+      setFavoritesReady(false);
       return;
     }
     try {
@@ -98,11 +106,58 @@ export default function WeatherPage() {
       setFavorites(body.data);
     } catch {
       setFavorites([]);
+    } finally {
+      setFavoritesReady(true);
     }
   }, [user]);
 
   useEffect(() => { loadWeather(location); }, [location, loadWeather]);
   useEffect(() => { loadFavorites(); }, [loadFavorites]);
+
+  useEffect(() => {
+    document.title = weather
+      ? `${location.name} ${Math.round(weather.current.temperature)}\u00B0 \u2014 Cuaca`
+      : 'Cuaca \u2014 Weather Monitoring & Subscription';
+  }, [location.name, weather]);
+
+  // Aksi tamu yang tertunda (bintang/lonceng sebelum login) dijalankan
+  // otomatis setelah pengguna kembali dari halaman login.
+  useEffect(() => {
+    if (!user || !favoritesReady || pendingHandled.current) return;
+    let pending = null;
+    try {
+      pending = JSON.parse(sessionStorage.getItem(PENDING_ACTION_KEY) || 'null');
+    } catch {
+      pending = null;
+    }
+    if (!pending?.location) return;
+    const samePlace = Math.abs(pending.location.latitude - location.latitude) < 0.01
+      && Math.abs(pending.location.longitude - location.longitude) < 0.01;
+    if (!samePlace) return;
+    pendingHandled.current = true;
+    sessionStorage.removeItem(PENDING_ACTION_KEY);
+    (async () => {
+      try {
+        let favorite = favorites.find(
+          (f) => Math.abs(f.latitude - location.latitude) < 0.01
+            && Math.abs(f.longitude - location.longitude) < 0.01
+        );
+        if (!favorite) {
+          const body = await favoritesApi.add(location);
+          favorite = body.data;
+        }
+        if (pending.action === 'subscription' && !favorite.subscribed) {
+          await favoritesApi.setSubscription(favorite.id, true);
+          setNotice(`${location.name} tersimpan dan notifikasinya dinyalakan.`);
+        } else {
+          setNotice(`${location.name} tersimpan sebagai favorit.`);
+        }
+        await loadFavorites();
+      } catch (err) {
+        setError(err.message);
+      }
+    })();
+  }, [user, favoritesReady, favorites, location, loadFavorites]);
 
   const currentFavorite = useMemo(
     () => favorites.find((f) => Math.abs(f.latitude - location.latitude) < 0.01
@@ -120,7 +175,9 @@ export default function WeatherPage() {
     try {
       const body = await weatherApi.searchLocations(query.trim());
       setResults(body.data);
-      if (body.data.length === 0) setNotice('Lokasi tidak ditemukan.');
+      if (body.data.length === 0) {
+        setNotice('Lokasi tidak ditemukan. Coba nama kota atau kabupaten, misalnya Batusangkar.');
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -134,15 +191,28 @@ export default function WeatherPage() {
     setParams(new URLSearchParams(locationSearch(loc).slice(2)));
   }
 
-  function requireLogin() {
+  function requireLogin(action) {
     if (user) return true;
+    sessionStorage.setItem(
+      PENDING_ACTION_KEY,
+      JSON.stringify({ action, location })
+    );
     const next = encodeURIComponent(window.location.pathname + window.location.search);
     navigate('/login?next=' + next);
     return false;
   }
 
+  function handleQueryChange(value) {
+    setQuery(value);
+    if (!value.trim()) {
+      setResults([]);
+      setNotice('');
+      setError('');
+    }
+  }
+
   async function toggleFavorite() {
-    if (!requireLogin()) return;
+    if (!requireLogin('favorite')) return;
     try {
       if (currentFavorite) {
         await favoritesApi.remove(currentFavorite.id);
@@ -158,7 +228,7 @@ export default function WeatherPage() {
   }
 
   async function toggleSubscription() {
-    if (!requireLogin()) return;
+    if (!requireLogin('subscription')) return;
     try {
       let favorite = currentFavorite;
       if (!favorite) {
@@ -189,7 +259,9 @@ export default function WeatherPage() {
         />
         {notice && (
           <Alert className="notice glass">
-            <CircleCheck size={17} strokeWidth={2.1} aria-hidden="true" />
+            {notice.startsWith('Lokasi tidak ditemukan')
+              ? <SearchX size={17} strokeWidth={2.1} aria-hidden="true" />
+              : <CircleCheck size={17} strokeWidth={2.1} aria-hidden="true" />}
             <AlertDescription>{notice}</AlertDescription>
           </Alert>
         )}
@@ -197,11 +269,23 @@ export default function WeatherPage() {
           <Alert variant="destructive" className="error glass">
             <CircleAlert size={17} strokeWidth={2.1} aria-hidden="true" />
             <AlertDescription>{error}</AlertDescription>
+            {!weather && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="glass-button small retry-button"
+                onClick={() => loadWeather(location)}
+                disabled={loading}
+              >
+                <RotateCcw size={14} strokeWidth={2.2} aria-hidden="true" />
+                Coba lagi
+              </Button>
+            )}
           </Alert>
         )}
         <SearchBar
           query={query}
-          setQuery={setQuery}
+          setQuery={handleQueryChange}
           results={results}
           searching={searching}
           onSearch={handleSearch}

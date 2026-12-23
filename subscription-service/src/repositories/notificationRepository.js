@@ -47,4 +47,17 @@ async function markAllRead(userId) {
   return rowCount;
 }
 
-module.exports = { listByUser, markRead, createIdempotent, countByUser, markAllRead };
+async function recentDuplicate(userId, favoriteId, title, message, minutes = 5) {
+  const { rows } = await pool.query(
+    `SELECT id FROM notifications
+     WHERE user_id = $1 AND favorite_id = $2 AND title = $3 AND message = $4
+       AND created_at > now() - ($5 || ' minutes')::interval
+     LIMIT 1`,
+    [userId, favoriteId, title, message, String(minutes)]
+  );
+  return rows.length > 0;
+}
+
+module.exports = {
+  listByUser, markRead, createIdempotent, countByUser, markAllRead, recentDuplicate,
+};

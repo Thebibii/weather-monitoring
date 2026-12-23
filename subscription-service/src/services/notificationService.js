@@ -42,6 +42,10 @@ async function createFromWeatherEvent(fields) {
       : 'Suhu tidak diketahui';
     const message = `${temperature}, ${fields.condition || 'kondisi tidak diketahui'}`
       + (fields.humidity ? `, kelembapan ${fields.humidity}%` : '');
+    const duplicate = await notificationRepository.recentDuplicate(
+      row.user_id, row.favorite_id, `Cuaca ${row.name} diperbarui`, message, 5
+    );
+    if (duplicate) continue;
     created += await notificationRepository.createIdempotent({
       userId: row.user_id,
       favoriteId: row.favorite_id,

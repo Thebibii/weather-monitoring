@@ -12,6 +12,7 @@ export default function NotificationsPage() {
   const [items, setItems] = useState([]);
   const [meta, setMeta] = useState({ unread: 0, total: 0 });
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -27,15 +28,27 @@ export default function NotificationsPage() {
   useEffect(() => { if (ready) load(); }, [ready, load]);
 
   async function markRead(id) {
-    await notificationsApi.markRead(id);
-    await load();
-    refreshUnread();
+    setError('');
+    try {
+      await notificationsApi.markRead(id);
+      await load();
+      refreshUnread();
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   async function markAll() {
-    await notificationsApi.markAllRead();
-    await load();
-    refreshUnread();
+    setError('');
+    setNotice('');
+    try {
+      await notificationsApi.markAllRead();
+      await load();
+      refreshUnread();
+      setNotice('Semua notifikasi ditandai sudah dibaca.');
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   if (ready && !user) {
@@ -44,7 +57,7 @@ export default function NotificationsPage() {
         <h2>Notifikasi cuaca</h2>
         <p className="empty">
           <Lock size={18} strokeWidth={2} aria-hidden="true" />
-          Login untuk melihat notifikasi lokasi yang kamu langganan.
+          Login untuk melihat notifikasi lokasi yang Anda langganan.
         </p>
         <Button asChild className="primary page-cta">
           <Link to="/login?next=%2Fnotifikasi">Masuk</Link>
@@ -67,6 +80,7 @@ export default function NotificationsPage() {
           </Button>
         )}
       </header>
+      {notice && <p className="notice glass">{notice}</p>}
       {error && <p className="error glass">{error}</p>}
       <Card className="glass-card glass">
         {items.length === 0 && (

@@ -4,7 +4,7 @@
 import { tokenStore } from '../auth/tokenStore';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8080/api';
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 20000;
 
 export class ApiError extends Error {
   constructor(message, { status = 0, requestId = undefined } = {}) {

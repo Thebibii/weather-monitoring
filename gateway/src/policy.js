@@ -16,7 +16,7 @@ const rules = [
   { methods: ['PATCH'], path: /^\/api\/auth\/password$/, access: 'login' },
   { methods: READ, path: /^\/api\/favorites\/weather$/, access: 'login' },
   { methods: ALL, path: /^\/api\/favorites(\/\d+(\/subscription)?)?$/, access: 'login' },
-  { methods: ALL, path: /^\/api\/notifications(\/\d+\/read)?$/, access: 'login' },
+  { methods: ALL, path: /^\/api\/notifications(\/read-all|\/\d+\/read)?$/, access: 'login' },
   { methods: READ, path: /^\/metrics$/, access: 'login' },
   { methods: READ, path: /^\/health\/circuits$/, access: 'login' },
 ];

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Save, KeyRound, Star, Bell, Mail } from 'lucide-react';
+import { LogOut, Save, KeyRound, Star, Bell, Mail, Eye, EyeOff } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +17,8 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [stats, setStats] = useState({ favorites: 0, subscriptions: 0 });
+  const [stats, setStats] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
   const initials = user?.name
     ?.split(' ')
     .map((part) => part[0])
@@ -78,7 +79,7 @@ export default function ProfilePage() {
     <section className="profile-layout">
       <header className="page-head">
         <h1>Profil</h1>
-        <p>Akun, favorit, dan langganan notifikasi lo.</p>
+        <p>Akun, favorit, dan langganan notifikasi Anda.</p>
       </header>
       {notice && <p className="notice glass">{notice}</p>}
       {error && <p className="error glass">{error}</p>}
@@ -102,12 +103,12 @@ export default function ProfilePage() {
         <div className="profile-stats">
           <div className="profile-stat">
             <Star size={18} strokeWidth={2.1} aria-hidden="true" />
-            <strong>{stats.favorites}</strong>
+            <strong>{stats ? stats.favorites : '\u2014'}</strong>
             <span>Lokasi favorit</span>
           </div>
           <div className="profile-stat">
             <Bell size={18} strokeWidth={2.1} aria-hidden="true" />
-            <strong>{stats.subscriptions}</strong>
+            <strong>{stats ? stats.subscriptions : '\u2014'}</strong>
             <span>Langganan aktif</span>
           </div>
           <div className="profile-stat">
@@ -132,18 +133,32 @@ export default function ProfilePage() {
 
         <Separator className="auth-separator" />
         <form className="auth" onSubmit={handlePassword}>
-          <h3>Ganti password</h3>
+          <div className="card-head">
+            <h3>Ganti password</h3>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="icon-button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+            >
+              {showPassword
+                ? <EyeOff size={17} strokeWidth={2.1} aria-hidden="true" />
+                : <Eye size={17} strokeWidth={2.1} aria-hidden="true" />}
+            </Button>
+          </div>
           <div className="field">
             <Label htmlFor="current-password">Password saat ini</Label>
-            <Input id="current-password" name="current_password" type="password" required autoComplete="current-password" className="glass-input" />
+            <Input id="current-password" name="current_password" type={showPassword ? 'text' : 'password'} required autoComplete="current-password" className="glass-input" />
           </div>
           <div className="field">
             <Label htmlFor="new-password">Password baru</Label>
-            <Input id="new-password" name="new_password" type="password" placeholder="Minimal 8 karakter" minLength={8} required autoComplete="new-password" className="glass-input" />
+            <Input id="new-password" name="new_password" type={showPassword ? 'text' : 'password'} placeholder="Minimal 8 karakter" minLength={8} required autoComplete="new-password" className="glass-input" />
           </div>
           <div className="field">
             <Label htmlFor="confirm-password">Ulangi password baru</Label>
-            <Input id="confirm-password" name="confirm_password" type="password" minLength={8} required autoComplete="new-password" className="glass-input" />
+            <Input id="confirm-password" name="confirm_password" type={showPassword ? 'text' : 'password'} minLength={8} required autoComplete="new-password" className="glass-input" />
           </div>
           <Button type="submit" className="primary">
             <KeyRound size={16} strokeWidth={2.2} aria-hidden="true" />
