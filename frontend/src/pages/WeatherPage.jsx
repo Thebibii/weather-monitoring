@@ -77,13 +77,19 @@ export default function WeatherPage() {
   const [favorites, setFavorites] = useState([]);
   const [favoritesReady, setFavoritesReady] = useState(false);
   const pendingHandled = useRef(false);
+  const weatherRequestId = useRef(0);
 
   const loadWeather = useCallback(async (loc, refresh = false) => {
     if (!loc) return;
+    // Hanya permintaan terakhir yang boleh mengubah tampilan. Respons
+    // kota lama yang datang terlambat tidak menimpa kota tujuan.
+    const requestId = weatherRequestId.current + 1;
+    weatherRequestId.current = requestId;
     setLoading(true);
     setError('');
     try {
       const body = await weatherApi.currentWeather(loc, refresh);
+      if (weatherRequestId.current !== requestId) return;
       setWeather(body.data);
       setTheme(skyTheme(body.data));
       if (refresh) {
@@ -93,9 +99,9 @@ export default function WeatherPage() {
         setTimeout(refreshUnread, 1200);
       }
     } catch (err) {
-      setError(err.message);
+      if (weatherRequestId.current === requestId) setError(err.message);
     } finally {
-      setLoading(false);
+      if (weatherRequestId.current === requestId) setLoading(false);
     }
   }, [setTheme, refreshUnread, user]);
 
