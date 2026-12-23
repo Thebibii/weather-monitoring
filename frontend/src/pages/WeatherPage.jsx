@@ -11,19 +11,10 @@ import WeatherHero from '../components/WeatherHero';
 import SearchBar from '../components/SearchBar';
 import Forecast from '../components/Forecast';
 import { skyTheme } from '../components/icons';
+import { DEFAULT_LOCATION } from '../lib/locationPreference';
 
 const PENDING_ACTION_KEY = 'pending-weather-action';
 
-const DEFAULT_LOCATION = {
-  id: 1633419,
-  name: 'Kota Padang',
-  admin1: 'Sumatera Barat',
-  admin2: 'Kota Padang',
-  country: 'Indonesia',
-  latitude: -0.94924,
-  longitude: 100.35427,
-  timezone: 'Asia/Jakarta',
-};
 
 function locationFromParams(params) {
   const latitude = Number(params.get('lat'));
@@ -91,7 +82,7 @@ export default function WeatherPage() {
       const body = await weatherApi.currentWeather(loc, refresh);
       if (weatherRequestId.current !== requestId) return;
       setWeather(body.data);
-      setTheme(skyTheme(body.data));
+      setTheme(skyTheme(body.data), loc);
       if (refresh) {
         setNotice(user
           ? 'Cuaca diperbarui. Notifikasi dikirim ke pengguna yang berlangganan kota ini.'

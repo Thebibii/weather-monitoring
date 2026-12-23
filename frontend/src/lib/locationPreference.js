@@ -2,6 +2,17 @@
 // preferensi akun dari backend agar tidak tercampur antar-akun.
 const GUEST_KEY = 'weather:last-location:guest';
 
+export const DEFAULT_LOCATION = {
+  id: 1633419,
+  name: 'Kota Padang',
+  admin1: 'Sumatera Barat',
+  admin2: 'Kota Padang',
+  country: 'Indonesia',
+  latitude: -0.94924,
+  longitude: 100.35427,
+  timezone: 'Asia/Jakarta',
+};
+
 export function normalizeLocation(location) {
   if (!location) return null;
   const latitude = Number(location.latitude);

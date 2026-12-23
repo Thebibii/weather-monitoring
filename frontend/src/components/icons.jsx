@@ -44,10 +44,7 @@ export function ConditionIcon({ condition, code, size = 22, strokeWidth = 1.8 })
 export function skyTheme(weather) {
   if (!weather) return 'theme-cloudy';
   const code = weather.current.weather_code;
-  const hour = weather.current.observed_at
-    ? new Date(weather.current.observed_at).getHours()
-    : new Date().getHours();
-  const night = hour < 6 || hour >= 18;
+  const night = weather.current.is_day === false || weather.current.is_day === 0;
   if (code >= 95) return 'theme-storm';
   if ((code >= 51 && code <= 82) || code === 80 || code === 81) return 'theme-rain';
   if (night) return 'theme-night';
