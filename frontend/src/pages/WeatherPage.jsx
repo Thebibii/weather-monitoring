@@ -67,6 +67,7 @@ export default function WeatherPage() {
   const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
+  const [searching, setSearching] = useState(false);
   const [favorites, setFavorites] = useState([]);
 
   const loadWeather = useCallback(async (loc, refresh = false) => {
@@ -111,13 +112,19 @@ export default function WeatherPage() {
 
   async function handleSearch(event) {
     event.preventDefault();
-    if (query.trim().length < 2) return;
+    if (searching || query.trim().length < 2) return;
+    setSearching(true);
+    setResults([]);
+    setError('');
+    setNotice('');
     try {
       const body = await weatherApi.searchLocations(query.trim());
       setResults(body.data);
       if (body.data.length === 0) setNotice('Lokasi tidak ditemukan.');
     } catch (err) {
       setError(err.message);
+    } finally {
+      setSearching(false);
     }
   }
 
@@ -196,6 +203,7 @@ export default function WeatherPage() {
           query={query}
           setQuery={setQuery}
           results={results}
+          searching={searching}
           onSearch={handleSearch}
           onChoose={chooseLocation}
         />

@@ -1,25 +1,49 @@
-import { Search, MapPin, ChevronRight } from 'lucide-react';
+import { Search, MapPin, ChevronRight, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default function SearchBar({ query, setQuery, results, onSearch, onChoose }) {
+// Pencarian lokasi dengan keadaan loading yang jelas: tombol berputar,
+// input terkunci, dan kerangka hasil selama menunggu backend.
+export default function SearchBar({ query, setQuery, results, searching, onSearch, onChoose }) {
   return (
     <>
-      <form className="search glass" onSubmit={onSearch} role="search">
-        <Search size={18} strokeWidth={2.1} aria-hidden="true" />
+      <form className="search glass" onSubmit={onSearch} role="search" aria-busy={searching}>
+        {searching
+          ? <LoaderCircle size={18} strokeWidth={2.2} className="spin" aria-hidden="true" />
+          : <Search size={18} strokeWidth={2.1} aria-hidden="true" />}
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari kota"
           aria-label="Cari lokasi"
           autoComplete="off"
+          disabled={searching}
           className="search-input"
         />
-        {query && (
-          <Button type="submit" className="search-submit">Cari</Button>
+        {(query || searching) && (
+          <Button type="submit" className="search-submit" disabled={searching}>
+            {searching ? 'Mencari...' : 'Cari'}
+          </Button>
         )}
       </form>
-      {results.length > 0 && (
+
+      {searching && (
+        <div className="results glass search-loading" role="status" aria-live="polite">
+          <span className="sr-only">Mencari lokasi...</span>
+          {[0, 1, 2].map((row) => (
+            <div className="search-skeleton-row" key={row} aria-hidden="true">
+              <Skeleton className="search-skeleton-icon" />
+              <span className="search-skeleton-text">
+                <Skeleton className="search-skeleton-title" />
+                <Skeleton className="search-skeleton-subtitle" />
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!searching && results.length > 0 && (
         <ul className="results glass">
           {results.map((loc) => (
             <li key={`${loc.id}-${loc.latitude}-${loc.longitude}`}>
