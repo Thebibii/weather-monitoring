@@ -14,7 +14,8 @@ export default defineConfig({
     },
   },
   server: {
-    host: '127.0.0.1',
+    host: true,
+    allowedHosts: ['perangkat-nirkabell.tail5f2f0b.ts.net'],
     port: 5173,
   },
 })

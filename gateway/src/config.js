@@ -20,7 +20,8 @@ module.exports = {
     },
   },
   jwtSecret: process.env.JWT_SECRET || 'dev-secret-ganti-di-env',
-  corsOrigin: process.env.CORS_ORIGIN || 'http://127.0.0.1:5173',
+  corsOrigins: (process.env.CORS_ORIGIN || 'http://127.0.0.1:5173,http://localhost:5173')
+    .split(',').map((origin) => origin.trim()).filter(Boolean),
   proxyTimeoutMs: number('UPSTREAM_TIMEOUT_MS', 5000),
   retries: number('UPSTREAM_RETRIES', 1),
   retryBaseMs: number('RETRY_BASE_MS', 150),
