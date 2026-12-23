@@ -13,7 +13,7 @@ let favoriteId;
 
 before(async () => {
   await migrate();
-  await pool.query('TRUNCATE notifications, subscriptions, favorite_locations, users RESTART IDENTITY CASCADE');
+  await pool.query('TRUNCATE notifications, subscriptions, favorite_locations, user_preferences, users RESTART IDENTITY CASCADE');
 });
 
 after(async () => {
@@ -143,4 +143,51 @@ test('ganti password butuh password saat ini yang benar', async () => {
     .post('/auth/login')
     .send({ email: 'demo@example.com', password: 'passwordbaru123' })
     .expect(200);
+});
+test('preferensi kota terisolasi antar-akun', async () => {
+  await request(app).get('/preferences/location').expect(401);
+
+  const other = await request(app)
+    .post('/auth/register')
+    .send({ name: 'Lain', email: 'lain@example.com', password: 'password123' })
+    .expect(201);
+  const otherToken = other.body.data.token;
+
+  const empty = await request(app)
+    .get('/preferences/location')
+    .set('Authorization', `Bearer ${otherToken}`)
+    .expect(200);
+  assert.equal(empty.body.data.location, null);
+
+  await request(app)
+    .put('/preferences/location')
+    .set('Authorization', `Bearer ${token}`)
+    .send({
+      name: 'Kota Bandung',
+      admin1: 'Jawa Barat',
+      admin2: 'Kota Bandung',
+      country: 'Indonesia',
+      latitude: -6.9175,
+      longitude: 107.6191,
+      timezone: 'Asia/Jakarta',
+    })
+    .expect(200);
+
+  const mine = await request(app)
+    .get('/preferences/location')
+    .set('Authorization', `Bearer ${token}`)
+    .expect(200);
+  assert.equal(mine.body.data.location.name, 'Kota Bandung');
+
+  const theirs = await request(app)
+    .get('/preferences/location')
+    .set('Authorization', `Bearer ${otherToken}`)
+    .expect(200);
+  assert.equal(theirs.body.data.location, null);
+
+  await request(app)
+    .put('/preferences/location')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ name: 'Rusak', latitude: 999, longitude: 107 })
+    .expect(422);
 });

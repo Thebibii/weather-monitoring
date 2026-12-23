@@ -23,7 +23,7 @@ import { locationSearch } from './WeatherPage';
 
 // Halaman favorit: kartu kota beserta cuaca dari endpoint agregasi.
 export default function FavoritesPage() {
-  const { user, ready } = useAuth();
+  const { user, ready, savePreferredLocation } = useAuth();
   const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -165,7 +165,7 @@ export default function FavoritesPage() {
             <button
               type="button"
               className="favorite-open"
-              onClick={() => navigate(locationSearch(item))}
+              onClick={() => { savePreferredLocation(item); navigate(locationSearch(item)); }}
             >
               <span className="favorite-name">{item.name}</span>
               <span className="favorite-region">

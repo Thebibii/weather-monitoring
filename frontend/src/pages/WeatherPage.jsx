@@ -3,6 +3,7 @@ import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom
 import { CircleAlert, CircleCheck, SearchX, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
 import { weatherApi } from '../api/weather';
 import { favoritesApi } from '../api/favorites';
 import { useAuth } from '../context/AuthContext';
@@ -28,7 +29,7 @@ function locationFromParams(params) {
   const latitude = Number(params.get('lat'));
   const longitude = Number(params.get('lon'));
   if (!params.get('name') || Number.isNaN(latitude) || Number.isNaN(longitude)) {
-    return DEFAULT_LOCATION;
+    return null;
   }
   return {
     id: params.get('id') ? Number(params.get('id')) : null,
@@ -56,14 +57,16 @@ export function locationSearch(loc) {
   return `/?${params}`;
 }
 
-// Halaman cuaca: lokasi terpilih hidup di URL agar bisa di-refresh
-// dan dibagikan.
+// Halaman cuaca: URL eksplisit menang; tanpa URL memakai kota terakhir
+// milik akun/tamu; Padang hanya fallback pertama.
 export default function WeatherPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { setTheme } = useOutletContext();
-  const { user, refreshUnread } = useAuth();
-  const location = useMemo(() => locationFromParams(params), [params]);
+  const { user, ready, preferredLocation, savePreferredLocation, refreshUnread } = useAuth();
+  const explicitLocation = useMemo(() => locationFromParams(params), [params]);
+  const location = explicitLocation
+    || (ready ? (preferredLocation || DEFAULT_LOCATION) : null);
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -76,6 +79,7 @@ export default function WeatherPage() {
   const pendingHandled = useRef(false);
 
   const loadWeather = useCallback(async (loc, refresh = false) => {
+    if (!loc) return;
     setLoading(true);
     setError('');
     try {
@@ -111,19 +115,19 @@ export default function WeatherPage() {
     }
   }, [user]);
 
-  useEffect(() => { loadWeather(location); }, [location, loadWeather]);
+  useEffect(() => { if (location) loadWeather(location); }, [location, loadWeather]);
   useEffect(() => { loadFavorites(); }, [loadFavorites]);
 
   useEffect(() => {
-    document.title = weather
+    document.title = weather && location
       ? `${location.name} ${Math.round(weather.current.temperature)}\u00B0 \u2014 Cuaca`
       : 'Cuaca \u2014 Weather Monitoring & Subscription';
-  }, [location.name, weather]);
+  }, [location, weather]);
 
   // Aksi tamu yang tertunda (bintang/lonceng sebelum login) dijalankan
   // otomatis setelah pengguna kembali dari halaman login.
   useEffect(() => {
-    if (!user || !favoritesReady || pendingHandled.current) return;
+    if (!user || !location || !favoritesReady || pendingHandled.current) return;
     let pending = null;
     try {
       pending = JSON.parse(sessionStorage.getItem(PENDING_ACTION_KEY) || 'null');
@@ -160,8 +164,8 @@ export default function WeatherPage() {
   }, [user, favoritesReady, favorites, location, loadFavorites]);
 
   const currentFavorite = useMemo(
-    () => favorites.find((f) => Math.abs(f.latitude - location.latitude) < 0.01
-      && Math.abs(f.longitude - location.longitude) < 0.01),
+    () => (location ? favorites.find((f) => Math.abs(f.latitude - location.latitude) < 0.01
+      && Math.abs(f.longitude - location.longitude) < 0.01) : undefined),
     [favorites, location]
   );
 
@@ -188,6 +192,9 @@ export default function WeatherPage() {
   function chooseLocation(loc) {
     setResults([]);
     setQuery('');
+    // Hanya pilihan eksplisit yang mengubah preferensi; membuka link
+    // kota dari orang lain tidak menimpa kota pembuka pengguna.
+    savePreferredLocation(loc);
     setParams(new URLSearchParams(locationSearch(loc).slice(2)));
   }
 
@@ -243,6 +250,23 @@ export default function WeatherPage() {
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  if (!location) {
+    return (
+      <div className="weather-layout" aria-busy="true">
+        <div className="weather-main">
+          <div className="hero-skeleton" aria-hidden="true">
+            <Skeleton className="skeleton-line" />
+            <Skeleton className="skeleton-temp" />
+            <Skeleton className="skeleton-line" />
+          </div>
+        </div>
+        <div className="weather-side">
+          <Forecast weather={null} loading />
+        </div>
+      </div>
+    );
   }
 
   return (

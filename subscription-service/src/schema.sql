@@ -53,3 +53,19 @@ CREATE UNIQUE INDEX IF NOT EXISTS notifications_event_user_unique
   ON notifications (event_id, user_id);
 
 ALTER TABLE favorite_locations ADD COLUMN IF NOT EXISTS admin2 VARCHAR(160);
+
+-- Preferensi kota terakhir per akun. Terpisah dari favorit: ini kota
+-- pembuka saat pengguna masuk, bukan bookmark dan bukan langganan.
+CREATE TABLE IF NOT EXISTS user_preferences (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  location_key VARCHAR(64) NOT NULL,
+  provider_location_id BIGINT,
+  name VARCHAR(100) NOT NULL,
+  admin1 VARCHAR(100),
+  admin2 VARCHAR(160),
+  country VARCHAR(100),
+  latitude NUMERIC(10,6) NOT NULL,
+  longitude NUMERIC(10,6) NOT NULL,
+  timezone VARCHAR(64),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

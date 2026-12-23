@@ -101,3 +101,18 @@ test('metrics butuh login dan berformat Prometheus', async () => {
     .expect(200);
   assert.match(res.text, /gateway_requests_total/);
 });
+
+test('route preferensi kota butuh login dan diteruskan dengan token', async () => {
+  const app = loadApp();
+  const beforeHits = subscriptionHits;
+  await request(app).get('/api/preferences/location').expect(401);
+  assert.equal(subscriptionHits, beforeHits);
+
+  const token = jwt.sign({ sub: 1, email: 'demo@example.com' }, 'test-secret');
+  const res = await request(app)
+    .put('/api/preferences/location')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ name: 'Kota Bandung', latitude: -6.9175, longitude: 107.6191 })
+    .expect(200);
+  assert.equal(res.body.authorization, `Bearer ${token}`);
+});
