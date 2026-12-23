@@ -1,11 +1,14 @@
 const express = require('express');
 const { pool } = require('./db');
-const { log } = require('./logger');
+const { contextMiddleware } = require('./context');
+const { notFound, errorHandler } = require('./middleware/error');
 const authRoutes = require('./routes/auth');
 const favoritesRoutes = require('./routes/favorites');
 const notificationsRoutes = require('./routes/notifications');
 
+// App ramping: wiring middleware dan route saja.
 const app = express();
+app.use(contextMiddleware);
 app.use(express.json());
 
 app.get('/health', async (req, res) => {
@@ -30,15 +33,7 @@ app.get('/health', async (req, res) => {
 app.use('/auth', authRoutes);
 app.use('/favorites', favoritesRoutes);
 app.use('/notifications', notificationsRoutes);
-
-app.use((req, res) => {
-  res.status(404).json({ message: 'Route tidak ditemukan.' });
-});
-
-// eslint-disable-next-line no-unused-vars
-app.use((err, req, res, next) => {
-  log('error', 'http.unhandled', { path: req.path, error: err.message });
-  res.status(500).json({ message: 'Terjadi kesalahan pada server.' });
-});
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;

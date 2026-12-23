@@ -1,5 +1,5 @@
 const { createClient } = require('redis');
-const { pool } = require('./db');
+const notificationService = require('./services/notificationService');
 const config = require('./config');
 const { log } = require('./logger');
 
@@ -15,46 +15,8 @@ const CONSUMER = process.env.CONSUMER_NAME || 'consumer-1';
  * membuat event yang terproses ulang tidak menggandakan notifikasi.
  */
 async function processWeatherEvent(fields) {
-  const { rows } = await pool.query(
-    `SELECT f.id AS favorite_id, f.user_id, f.name
-     FROM favorite_locations f
-     JOIN subscriptions s ON s.favorite_id = f.id AND s.user_id = f.user_id
-     WHERE f.location_key = $1 AND s.is_active = true`,
-    [fields.location_key]
-  );
-
-  let created = 0;
-  for (const row of rows) {
-    const temperature = fields.temperature
-      ? `${Number(fields.temperature).toLocaleString('id-ID', { maximumFractionDigits: 1 })}°C`
-      : 'Suhu tidak diketahui';
-    const message = `${temperature}, ${fields.condition || 'kondisi tidak diketahui'}`
-      + (fields.humidity ? `, kelembapan ${fields.humidity}%` : '');
-    const result = await pool.query(
-      `INSERT INTO notifications (user_id, favorite_id, event_id, title, message, payload)
-       VALUES ($1,$2,$3,$4,$5,$6)
-       ON CONFLICT (event_id, user_id) DO NOTHING`,
-      [
-        row.user_id,
-        row.favorite_id,
-        fields.event_id,
-        `Cuaca ${row.name} diperbarui`,
-        message,
-        JSON.stringify(fields),
-      ]
-    );
-    created += result.rowCount;
-  }
-
-  log('info', 'event.weather_updated_processed', {
-    event_id: fields.event_id,
-    location_key: fields.location_key,
-    subscribers: rows.length,
-    notifications_created: created,
-  });
-  return created;
+  return notificationService.createFromWeatherEvent(fields);
 }
-
 async function startConsumer() {
   // RESP 2 supaya kompatibel dengan Redis lama (Laragon 5.0) dan Redis modern.
   const client = createClient({ url: config.redisUrl, RESP: 2 });
