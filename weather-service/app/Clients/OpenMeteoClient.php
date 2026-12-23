@@ -51,12 +51,23 @@ class OpenMeteoClient
 
                 foreach ((array) $response->json('results', []) as $item) {
                     if (is_array($item) && isset($item['id'])) {
-                        $results[$item['id']] = $item;
+                        $results[$this->dedupeKey($item)] ??= $item;
                     }
                 }
             } catch (Throwable $e) {
                 $lastError = $e;
             }
+        }
+
+        // Nominatim (OpenStreetMap) mengindeks wilayah administratif
+        // Indonesia seperti kabupaten, yang tidak ditemukan GeoNames.
+        try {
+            foreach ($this->searchNominatim($query) as $item) {
+                $key = $this->dedupeKey($item);
+                $results[$key] ??= $item;
+            }
+        } catch (Throwable $e) {
+            $lastError ??= $e;
         }
 
         if ($results === [] && $lastError !== null) {
@@ -117,6 +128,10 @@ class OpenMeteoClient
             || ($item['country'] ?? null) === 'Indonesia') {
             $score += 20_000_000;
         }
+        if (($item['type'] ?? null) === 'administrative') {
+            $score += 8_000_000;
+        }
+        $score += (int) round(((float) ($item['importance'] ?? 0)) * 1_000_000);
 
         return $score;
     }
@@ -215,6 +230,7 @@ class OpenMeteoClient
         }
 
         $significant = array_filter($items, fn (array $item): bool => str_starts_with((string) ($item['feature_code'] ?? ''), 'PPLA')
+            || ($item['type'] ?? null) === 'administrative'
             || (int) ($item['population'] ?? 0) >= 10000);
         if ($significant !== []) {
             $items = array_values($significant);
@@ -234,5 +250,66 @@ class OpenMeteoClient
         $value = preg_replace('/^Propinsi\s+/i', '', $value);
 
         return trim($value);
+    }
+
+    /**
+     * Cari wilayah Indonesia lewat Nominatim OpenStreetMap.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function searchNominatim(string $query): array
+    {
+        $response = Http::timeout((int) config('services.open_meteo.timeout', 5))
+            ->withHeaders(['User-Agent' => config('services.nominatim.user_agent')])
+            ->acceptJson()
+            ->get(config('services.nominatim.base_url').'/search', [
+                'q' => $query,
+                'format' => 'jsonv2',
+                'limit' => 8,
+                'countrycodes' => 'id',
+                'addressdetails' => 1,
+            ]);
+
+        if ($response->failed()) {
+            throw new RuntimeException(
+                'Nominatim gagal dengan status '.$response->status()
+            );
+        }
+
+        return collect((array) $response->json())
+            ->filter(fn ($item): bool => is_array($item) && isset($item['lat'], $item['lon']))
+            ->map(function (array $item): array {
+                $address = (array) ($item['address'] ?? []);
+                $name = $item['name'] ?? ($address['city'] ?? $address['county'] ?? '');
+                $admin2 = $address['county'] ?? $address['city'] ?? null;
+                if ($admin2 !== null
+                    && $this->normalizeName((string) $admin2) === $this->normalizeName((string) $name)
+                    && ($item['type'] ?? null) === 'administrative') {
+                    $admin2 = 'Kabupaten '.$name;
+                }
+
+                return [
+                    'id' => null,
+                    'name' => $name,
+                    'admin1' => $address['state'] ?? null,
+                    'admin2' => $admin2,
+                    'country' => $address['country'] ?? 'Indonesia',
+                    'country_code' => strtoupper((string) ($address['country_code'] ?? 'ID')),
+                    'latitude' => (float) $item['lat'],
+                    'longitude' => (float) $item['lon'],
+                    'timezone' => null,
+                    'type' => $item['type'] ?? null,
+                    'importance' => $item['importance'] ?? 0,
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    private function dedupeKey(array $item): string
+    {
+        return $this->normalizeName((string) ($item['name'] ?? ''))
+            .'|'.round((float) ($item['latitude'] ?? $item['lat'] ?? 0), 1)
+            .'|'.round((float) ($item['longitude'] ?? $item['lon'] ?? 0), 1);
     }
 }

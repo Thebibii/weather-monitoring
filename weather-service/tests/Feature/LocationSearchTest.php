@@ -7,6 +7,7 @@ class LocationSearchTest extends TestCase
     public function test_search_returns_normalized_locations(): void
     {
         Http::fake([
+            'nominatim.openstreetmap.org/*' => Http::response([]),
             'geocoding-api.open-meteo.com/*' => Http::response([
                 'results' => [[
                     'id' => 1633070,
@@ -32,6 +33,8 @@ class LocationSearchTest extends TestCase
     public function test_search_returns_502_when_upstream_fails(): void
     {
         Http::fake([
+            'nominatim.openstreetmap.org/*' => Http::response([]),
+            'nominatim.openstreetmap.org/*' => Http::response([], 500),
             'geocoding-api.open-meteo.com/*' => Http::response([], 500),
         ]);
         $this->getJson('/api/locations/search?q=Padang')
@@ -84,6 +87,7 @@ class LocationSearchTest extends TestCase
     public function test_search_filters_irrelevant_villages_and_foreign_results(): void
     {
         Http::fake([
+            'nominatim.openstreetmap.org/*' => Http::response([]),
             'geocoding-api.open-meteo.com/*' => Http::response(['results' => [
                 [
                     'id' => 1633419, 'name' => 'Kota Padang',
@@ -116,5 +120,37 @@ class LocationSearchTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.name', 'Kota Padang')
             ->assertJsonPath('data.0.admin2', 'Kota Padang');
+    }
+
+    public function test_search_finds_regency_via_nominatim(): void
+    {
+        Http::fake([
+            'nominatim.openstreetmap.org/*' => Http::response([[
+                'name' => 'Tanah Datar',
+                'lat' => '-0.4689960',
+                'lon' => '100.6361603',
+                'type' => 'administrative',
+                'importance' => 0.55,
+                'address' => [
+                    'county' => 'Tanah Datar',
+                    'state' => 'Sumatera Barat',
+                    'country' => 'Indonesia',
+                    'country_code' => 'id',
+                ],
+            ]]),
+            'geocoding-api.open-meteo.com/*' => Http::response(['results' => [[
+                'id' => 6722569, 'name' => 'Tanah Datar',
+                'admin1' => 'Riau', 'admin2' => 'Kota Pekanbaru',
+                'country' => 'Indonesia', 'country_code' => 'ID',
+                'latitude' => 0.5182, 'longitude' => 101.4505,
+                'timezone' => 'Asia/Jakarta', 'feature_code' => 'PPL',
+            ]]]),
+        ]);
+
+        $this->getJson('/api/locations/search?q='.urlencode('Tanah Datar'))
+            ->assertOk()
+            ->assertJsonPath('data.0.name', 'Tanah Datar')
+            ->assertJsonPath('data.0.admin1', 'Sumatera Barat')
+            ->assertJsonPath('data.0.admin2', 'Kabupaten Tanah Datar');
     }
 }
