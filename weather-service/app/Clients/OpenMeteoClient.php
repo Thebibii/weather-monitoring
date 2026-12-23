@@ -150,9 +150,9 @@ class OpenMeteoClient
             ->get(config('services.open_meteo.base_url').'/forecast', [
                 'latitude' => $latitude,
                 'longitude' => $longitude,
-                'current' => 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m',
-                'hourly' => 'temperature_2m,weather_code,precipitation_probability',
-                'daily' => 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+                'current' => 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m',
+                'hourly' => 'temperature_2m,weather_code,precipitation_probability,visibility,uv_index',
+                'daily' => 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,precipitation_probability_max',
                 'forecast_days' => 7,
                 'timezone' => $timezone ?: 'auto',
             ]);
@@ -172,6 +172,10 @@ class OpenMeteoClient
                 'weather_code' => $code,
                 'condition' => self::conditionLabel($code),
                 'wind_speed' => $current['wind_speed_10m'] ?? null,
+                'wind_direction' => $current['wind_direction_10m'] ?? null,
+                'pressure' => $current['surface_pressure'] ?? null,
+                'precipitation' => $current['precipitation'] ?? null,
+                'is_day' => isset($current['is_day']) ? (bool) $current['is_day'] : null,
                 // Waktu Open-Meteo adalah waktu lokal lokasi tanpa offset;
                 // tempelkan timezone lokasi agar instant-nya benar.
                 'observed_at' => isset($current['time'])

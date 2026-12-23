@@ -20,8 +20,8 @@ async function listByUser(userId) {
 async function upsert(userId, location) {
   const { rows } = await pool.query(
     `INSERT INTO favorite_locations
-       (user_id, location_key, provider_location_id, name, admin1, country, latitude, longitude, timezone)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       (user_id, location_key, provider_location_id, name, admin1, admin2, country, latitude, longitude, timezone)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
      ON CONFLICT (user_id, location_key) DO UPDATE SET name = EXCLUDED.name
      RETURNING *`,
     [
@@ -30,6 +30,7 @@ async function upsert(userId, location) {
       location.location_id || null,
       location.name,
       location.admin1 || null,
+      location.admin2 || null,
       location.country || null,
       location.latitude,
       location.longitude,

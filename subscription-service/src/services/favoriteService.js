@@ -3,9 +3,10 @@ const { ValidationError, NotFoundError } = require('../exceptions');
 const { log } = require('../logger');
 
 // Service layer favorit dan langganan.
+// Kunci lokasi selalu berbasis koordinat, sama dengan Weather Service,
+// agar favorit dari sumber geocoding mana pun tetap satu identitas.
 function locationKey(body) {
-  if (body.location_id) return `om:${body.location_id}`;
-  return `geo:${Number(body.latitude).toFixed(4)},${Number(body.longitude).toFixed(4)}`;
+  return `geo:${Number(body.latitude).toFixed(3)},${Number(body.longitude).toFixed(3)}`;
 }
 
 function present(row) {
@@ -14,6 +15,7 @@ function present(row) {
     location_id: row.provider_location_id ? Number(row.provider_location_id) : null,
     name: row.name,
     admin1: row.admin1,
+    admin2: row.admin2,
     country: row.country,
     latitude: Number(row.latitude),
     longitude: Number(row.longitude),

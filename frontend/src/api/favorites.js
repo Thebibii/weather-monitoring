@@ -8,6 +8,7 @@ export const favoritesApi = {
       location_id: location.id || null,
       name: location.name,
       admin1: location.admin1 || null,
+      admin2: location.admin2 || null,
       country: location.country || null,
       latitude: location.latitude,
       longitude: location.longitude,

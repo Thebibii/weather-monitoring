@@ -70,7 +70,7 @@ class CurrentWeatherTest extends TestCase
             ->assertJsonPath('data.meta.stale', false);
 
         $this->assertDatabaseHas('weather_snapshots', [
-            'location_key' => 'om:1633419',
+            'location_key' => 'geo:-0.949,100.354',
             'name' => 'Kota Padang',
         ]);
     }
@@ -78,7 +78,7 @@ class CurrentWeatherTest extends TestCase
     public function test_fresh_snapshot_is_served_from_cache(): void
     {
         WeatherSnapshot::create([
-            'location_key' => 'om:1633419',
+            'location_key' => 'geo:-0.949,100.354',
             'provider_location_id' => 1633419,
             'name' => 'Kota Padang',
             'latitude' => -0.94924,
@@ -101,7 +101,7 @@ class CurrentWeatherTest extends TestCase
     public function test_stale_snapshot_is_returned_when_upstream_fails(): void
     {
         WeatherSnapshot::create([
-            'location_key' => 'om:1633419',
+            'location_key' => 'geo:-0.949,100.354',
             'provider_location_id' => 1633419,
             'name' => 'Kota Padang',
             'latitude' => -0.94924,

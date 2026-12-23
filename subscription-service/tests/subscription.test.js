@@ -103,7 +103,7 @@ test('event weather.updated membuat notifikasi dan idempoten', async () => {
   const { processWeatherEvent } = require('../src/consumer');
   const fields = {
     event_id: 'event-test-1',
-    location_key: 'om:1633419',
+    location_key: 'geo:-0.949,100.354',
     name: 'Kota Padang',
     temperature: '28.3',
     humidity: '81',

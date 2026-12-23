@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Clients\OpenMeteoClient;
 use App\Exceptions\UpstreamUnavailableException;
 use App\Models\WeatherSnapshot;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -18,6 +19,15 @@ class WeatherService
     ) {}
 
     public function searchLocations(string $query): array
+    {
+        $cacheKey = 'location-search:'.md5(strtolower(trim($query)));
+
+        return Cache::remember($cacheKey, now()->addMinutes(10), function () use ($query) {
+            return $this->searchLocationsUncached($query);
+        });
+    }
+
+    private function searchLocationsUncached(string $query): array
     {
         try {
             return $this->client->searchLocations($query);
@@ -34,9 +44,14 @@ class WeatherService
 
     public function current(array $validated, bool $refresh): array
     {
-        $locationKey = ! empty($validated['location_id'])
-            ? 'om:'.$validated['location_id']
-            : sprintf('geo:%.4f,%.4f', $validated['latitude'], $validated['longitude']);
+        // Kunci lokasi selalu berbasis koordinat agar lokasi yang sama
+        // dari Open-Meteo dan Nominatim berbagi snapshot dan event yang
+        // sama dengan favorit di Subscription Service.
+        $locationKey = sprintf(
+            'geo:%.3f,%.3f',
+            $validated['latitude'],
+            $validated['longitude']
+        );
 
         $snapshot = WeatherSnapshot::query()->where('location_key', $locationKey)->first();
 
@@ -85,6 +100,12 @@ class WeatherService
                 'payload' => [
                     'hourly' => $weather['hourly'],
                     'daily' => $weather['daily'],
+                    'extra' => [
+                        'wind_direction' => $current['wind_direction'] ?? null,
+                        'pressure' => $current['pressure'] ?? null,
+                        'precipitation' => $current['precipitation'] ?? null,
+                        'is_day' => $current['is_day'] ?? null,
+                    ],
                 ],
                 'observed_at' => $current['observed_at'],
                 'fetched_at' => now(),
@@ -115,6 +136,10 @@ class WeatherService
                 'weather_code' => $snapshot->weather_code,
                 'condition' => $snapshot->condition,
                 'wind_speed' => $snapshot->wind_speed,
+                'wind_direction' => $snapshot->payload['extra']['wind_direction'] ?? null,
+                'pressure' => $snapshot->payload['extra']['pressure'] ?? null,
+                'precipitation' => $snapshot->payload['extra']['precipitation'] ?? null,
+                'is_day' => $snapshot->payload['extra']['is_day'] ?? null,
                 'observed_at' => $snapshot->observed_at?->toIso8601String(),
             ],
             'forecast' => [
