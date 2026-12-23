@@ -1,5 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, getToken, setToken } from './api';
+import { weatherApi } from './api/weather';
+import { authApi } from './api/auth';
+import { favoritesApi } from './api/favorites';
+import { notificationsApi } from './api/notifications';
+import { setUnauthorizedHandler } from './api/http';
+import { tokenStore } from './auth/tokenStore';
+import WeatherHero from './components/WeatherHero';
+import SearchBar from './components/SearchBar';
+import Forecast from './components/Forecast';
+import FavoritesTab from './components/FavoritesTab';
+import NotificationsTab from './components/NotificationsTab';
+import ProfileTab from './components/ProfileTab';
+import TabBar from './components/TabBar';
 import './App.css';
 
 // Lokasi awal: Padang. Pengunjung langsung melihat cuaca tanpa login.
@@ -13,29 +25,8 @@ const DEFAULT_LOCATION = {
   timezone: 'Asia/Jakarta',
 };
 
-const CONDITION_ICONS = {
-  Cerah: '☀️',
-  'Cerah berawan': '🌤️',
-  'Berawan sebagian': '⛅',
-  Mendung: '☁️',
-  Kabut: '🌫️',
-  Gerimis: '🌦️',
-  Hujan: '🌧️',
-  'Hujan deras': '⛈️',
-  'Badai petir': '⛈️',
-};
-
-function formatTime(iso) {
-  if (!iso) return '-';
-  return new Date(iso).toLocaleString('id-ID', {
-    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-  });
-}
-
-function formatHour(iso) {
-  return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-}
-
+// App hanya orkestrasi state; pengambilan data lewat client API per
+// resource, tampilan lewat komponen presentasi.
 export default function App() {
   const [tab, setTab] = useState('cuaca');
   const [location, setLocation] = useState(DEFAULT_LOCATION);
@@ -54,7 +45,7 @@ export default function App() {
     setLoading(true);
     setError('');
     try {
-      const body = await api.currentWeather(loc, refresh);
+      const body = await weatherApi.currentWeather(loc, refresh);
       setWeather(body.data);
       if (refresh) setNotice('Cuaca diperbarui. Notifikasi dikirim ke pelanggan lokasi ini.');
     } catch (err) {
@@ -65,24 +56,29 @@ export default function App() {
   }, []);
 
   const loadFavorites = useCallback(async () => {
-    if (!getToken()) return;
-    const body = await api.favorites();
+    if (!tokenStore.get()) return;
+    const body = await favoritesApi.list();
     setFavorites(body.data);
   }, []);
 
   const loadNotifications = useCallback(async () => {
-    if (!getToken()) return;
-    const body = await api.notifications();
+    if (!tokenStore.get()) return;
+    const body = await notificationsApi.list();
     setNotifications(body.data);
     setUnread(body.meta.unread);
   }, []);
 
   useEffect(() => {
+    setUnauthorizedHandler(() => {
+      tokenStore.clear();
+      setUser(null);
+      setNotice('Sesi berakhir. Silakan login lagi.');
+    });
     loadWeather(DEFAULT_LOCATION);
-    if (getToken()) {
-      api.me()
+    if (tokenStore.get()) {
+      authApi.me()
         .then((body) => setUser(body.data.user))
-        .catch(() => setToken(null));
+        .catch(() => tokenStore.clear());
       loadFavorites().catch(() => {});
       loadNotifications().catch(() => {});
     }
@@ -99,7 +95,7 @@ export default function App() {
     event.preventDefault();
     if (query.trim().length < 2) return;
     try {
-      const body = await api.searchLocations(query.trim());
+      const body = await weatherApi.searchLocations(query.trim());
       setResults(body.data);
     } catch (err) {
       setError(err.message);
@@ -125,10 +121,10 @@ export default function App() {
     if (!requireLogin()) return;
     try {
       if (currentFavorite) {
-        await api.deleteFavorite(currentFavorite.id);
+        await favoritesApi.remove(currentFavorite.id);
         setNotice(`${location.name} dihapus dari favorit.`);
       } else {
-        await api.addFavorite(location);
+        await favoritesApi.add(location);
         setNotice(`${location.name} disimpan sebagai favorit.`);
       }
       await loadFavorites();
@@ -142,10 +138,10 @@ export default function App() {
     try {
       let favorite = currentFavorite;
       if (!favorite) {
-        const body = await api.addFavorite(location);
+        const body = await favoritesApi.add(location);
         favorite = body.data;
       }
-      await api.setSubscription(favorite.id, !favorite.subscribed);
+      await favoritesApi.setSubscription(favorite.id, !favorite.subscribed);
       setNotice(!favorite.subscribed
         ? `Notifikasi ${location.name} dinyalakan.`
         : `Notifikasi ${location.name} dimatikan.`);
@@ -165,9 +161,9 @@ export default function App() {
     };
     try {
       const body = mode === 'register'
-        ? await api.register(payload)
-        : await api.login({ email: payload.email, password: payload.password });
-      setToken(body.data.token);
+        ? await authApi.register(payload)
+        : await authApi.login({ email: payload.email, password: payload.password });
+      tokenStore.set(body.data.token);
       setUser(body.data.user);
       setNotice(`Halo, ${body.data.user.name}.`);
       await Promise.all([loadFavorites(), loadNotifications()]);
@@ -178,7 +174,7 @@ export default function App() {
   }
 
   function logout() {
-    setToken(null);
+    tokenStore.clear();
     setUser(null);
     setFavorites([]);
     setNotifications([]);
@@ -187,233 +183,57 @@ export default function App() {
   }
 
   async function markRead(id) {
-    await api.markNotificationRead(id);
+    await notificationsApi.markRead(id);
     await loadNotifications();
   }
 
-  const hourly = weather?.forecast?.hourly;
-  const hourlyItems = hourly?.time
-    ? hourly.time.slice(0, 24).map((time, i) => ({
-      time,
-      temperature: hourly.temperature_2m?.[i],
-      rain: hourly.precipitation_probability?.[i],
-    }))
-    : [];
-  const daily = weather?.forecast?.daily;
-  const dailyItems = daily?.time
-    ? daily.time.map((time, i) => ({
-      time,
-      max: daily.temperature_2m_max?.[i],
-      min: daily.temperature_2m_min?.[i],
-      rain: daily.precipitation_probability_max?.[i],
-    }))
-    : [];
+  function changeTab(next) {
+    setTab(next);
+    if (next === 'favorit') loadFavorites().catch(() => {});
+    if (next === 'notifikasi') loadNotifications().catch(() => {});
+  }
 
   return (
     <div className="app">
-      <header className="hero">
-        <p className="eyebrow">Weather Monitoring &amp; Subscription</p>
-        <h1>{weather?.location?.name || location.name}</h1>
-        <p className="subtitle">
-          {[location.admin1, location.country].filter(Boolean).join(', ')}
-        </p>
-        {weather && (
-          <>
-            <div className="temperature">
-              {Math.round(weather.current.temperature)}°
-            </div>
-            <p className="condition">
-              {CONDITION_ICONS[weather.current.condition] || '🌡️'}{' '}
-              {weather.current.condition} · Terasa {Math.round(weather.current.apparent_temperature)}°
-            </p>
-            <p className="meta">
-              {weather.meta.stale
-                ? `Data terakhir · diperbarui ${formatTime(weather.meta.fetched_at)}`
-                : `Sumber ${weather.meta.source} · ${formatTime(weather.meta.fetched_at)}`}
-            </p>
-          </>
-        )}
-        <div className="actions">
-          <button type="button" onClick={() => loadWeather(location, true)} disabled={loading}>
-            {loading ? 'Memuat…' : '↻ Perbarui'}
-          </button>
-          <button
-            type="button"
-            className={currentFavorite ? 'active' : ''}
-            onClick={toggleFavorite}
-            aria-label="Simpan sebagai favorit"
-          >
-            {currentFavorite ? '★ Favorit aktif' : '☆ Favorit'}
-          </button>
-          <button
-            type="button"
-            className={currentFavorite?.subscribed ? 'active' : ''}
-            onClick={toggleSubscription}
-            aria-label="Nyalakan notifikasi lokasi ini"
-          >
-            {currentFavorite?.subscribed ? '🔔 Notifikasi aktif' : '🔕 Nyalakan Notifikasi'}
-          </button>
-        </div>
-      </header>
-
+      <WeatherHero
+        location={location}
+        weather={weather}
+        loading={loading}
+        currentFavorite={currentFavorite}
+        onRefresh={() => loadWeather(location, true)}
+        onToggleFavorite={toggleFavorite}
+        onToggleSubscription={toggleSubscription}
+      />
       {notice && <p className="notice" role="status">{notice}</p>}
       {error && <p className="error" role="alert">{error}</p>}
-
       {tab === 'cuaca' && (
         <main>
-          <form className="search" onSubmit={handleSearch}>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari kota, misalnya Bukittinggi"
-              aria-label="Cari lokasi"
-            />
-            <button type="submit">Cari</button>
-          </form>
-          {results.length > 0 && (
-            <ul className="results">
-              {results.map((loc) => (
-                <li key={`${loc.id}-${loc.latitude}-${loc.longitude}`}>
-                  <button type="button" onClick={() => chooseLocation(loc)}>
-                    <strong>{loc.name}</strong>
-                    <span>{[loc.admin1, loc.country].filter(Boolean).join(', ')}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {weather && (
-            <>
-              <section className="card">
-                <h2>Detail saat ini</h2>
-                <div className="metrics">
-                  <div><span>Kelembapan</span><strong>{weather.current.humidity}%</strong></div>
-                  <div><span>Angin</span><strong>{weather.current.wind_speed} km/j</strong></div>
-                  <div><span>Terasa seperti</span><strong>{Math.round(weather.current.apparent_temperature)}°C</strong></div>
-                  <div><span>Diamati</span><strong>{formatTime(weather.current.observed_at)}</strong></div>
-                </div>
-              </section>
-
-              <section className="card">
-                <h2>Prakiraan per jam</h2>
-                <div className="hourly">
-                  {hourlyItems.map((item) => (
-                    <div key={item.time} className="hour">
-                      <span>{formatHour(item.time)}</span>
-                      <strong>{Math.round(item.temperature)}°</strong>
-                      <small>{item.rain ?? 0}% hujan</small>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className="card">
-                <h2>7 hari ke depan</h2>
-                <ul className="daily">
-                  {dailyItems.map((item) => (
-                    <li key={item.time}>
-                      <span>{new Date(item.time).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })}</span>
-                      <span>{item.rain ?? 0}% hujan</span>
-                      <strong>{Math.round(item.min)}° – {Math.round(item.max)}°</strong>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </>
-          )}
+          <SearchBar
+            query={query}
+            setQuery={setQuery}
+            results={results}
+            onSearch={handleSearch}
+            onChoose={chooseLocation}
+          />
+          <Forecast weather={weather} />
         </main>
       )}
-
       {tab === 'favorit' && (
         <main>
-          <section className="card">
-            <h2>Lokasi favorit</h2>
-            {!user && <p>Login untuk melihat dan mengelola lokasi favorit.</p>}
-            {user && favorites.length === 0 && <p>Belum ada favorit. Simpan lokasi dari tab Cuaca.</p>}
-            <ul className="list">
-              {favorites.map((fav) => (
-                <li key={fav.id}>
-                  <button
-                    type="button"
-                    onClick={() => chooseLocation({ ...fav, id: fav.location_id })}
-                  >
-                    <strong>{fav.name}</strong>
-                    <span>{[fav.admin1, fav.country].filter(Boolean).join(', ')}</span>
-                    <span>{fav.subscribed ? '🔔 Notifikasi aktif' : '🔕 Notifikasi mati'}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <FavoritesTab user={user} favorites={favorites} onChoose={chooseLocation} />
         </main>
       )}
-
       {tab === 'notifikasi' && (
         <main>
-          <section className="card">
-            <h2>Notifikasi cuaca</h2>
-            {!user && <p>Login untuk melihat notifikasi lokasi yang kamu langganan.</p>}
-            {user && notifications.length === 0 && (
-              <p>Belum ada notifikasi. Nyalakan notifikasi pada lokasi favorit, lalu perbarui cuacanya.</p>
-            )}
-            <ul className="list">
-              {notifications.map((item) => (
-                <li key={item.id} className={item.is_read ? 'read' : 'unread'}>
-                  <strong>{item.title}</strong>
-                  <span>{item.message}</span>
-                  <small>{formatTime(item.created_at)}</small>
-                  {!item.is_read && (
-                    <button type="button" onClick={() => markRead(item.id)}>
-                      Tandai sudah dibaca
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
+          <NotificationsTab user={user} notifications={notifications} onMarkRead={markRead} />
         </main>
       )}
-
       {tab === 'profil' && (
         <main>
-          <section className="card">
-            <h2>Profil</h2>
-            {user ? (
-              <>
-                <p><strong>{user.name}</strong></p>
-                <p>{user.email}</p>
-                <button type="button" className="primary" onClick={logout}>Keluar</button>
-              </>
-            ) : (
-              <>
-                <form className="auth" onSubmit={(e) => handleAuth(e, 'login')}>
-                  <h3>Masuk</h3>
-                  <input name="email" type="email" placeholder="Email" required />
-                  <input name="password" type="password" placeholder="Password" required />
-                  <button type="submit" className="primary">Masuk</button>
-                </form>
-                <form className="auth" onSubmit={(e) => handleAuth(e, 'register')}>
-                  <h3>Daftar</h3>
-                  <input name="name" placeholder="Nama" required />
-                  <input name="email" type="email" placeholder="Email" required />
-                  <input name="password" type="password" placeholder="Password minimal 8 karakter" minLength={8} required />
-                  <button type="submit" className="primary">Daftar</button>
-                </form>
-              </>
-            )}
-          </section>
+          <ProfileTab user={user} onAuth={handleAuth} onLogout={logout} />
         </main>
       )}
-
-      <nav className="tabbar" aria-label="Navigasi utama">
-        <button type="button" className={tab === 'cuaca' ? 'active' : ''} onClick={() => setTab('cuaca')}>🌤️<span>Cuaca</span></button>
-        <button type="button" className={tab === 'favorit' ? 'active' : ''} onClick={() => { setTab('favorit'); loadFavorites().catch(() => {}); }}>★<span>Favorit</span></button>
-        <button type="button" className={tab === 'notifikasi' ? 'active' : ''} onClick={() => { setTab('notifikasi'); loadNotifications().catch(() => {}); }}>
-          🔔<span>Notifikasi{unread > 0 ? ` (${unread})` : ''}</span>
-        </button>
-        <button type="button" className={tab === 'profil' ? 'active' : ''} onClick={() => setTab('profil')}>👤<span>Profil</span></button>
-      </nav>
+      <TabBar tab={tab} unread={unread} onChange={changeTab} />
     </div>
   );
 }
