@@ -10,4 +10,9 @@ export const authApi = {
     body: JSON.stringify(payload),
   }),
   me: () => request('/auth/me'),
+  updateMe: (payload) => request('/auth/me', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  }),
+  logout: () => request('/auth/logout', { method: 'POST' }),
 };

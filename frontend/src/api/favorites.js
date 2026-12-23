@@ -2,6 +2,7 @@ import { request } from './http';
 
 export const favoritesApi = {
   list: () => request('/favorites'),
+  weather: () => request('/favorites/weather'),
   add: (location) => request('/favorites', {
     method: 'POST',
     body: JSON.stringify({

@@ -1,4 +1,4 @@
-import { Droplets, Wind, Thermometer, Clock3, Umbrella } from 'lucide-react';
+import { Droplets, Wind, Thermometer, Gauge, Umbrella, Sunrise, Sunset, Sun } from 'lucide-react';
 import { DEGREE, formatHour, formatTime } from '../lib/format';
 import { ConditionIcon } from './icons';
 import { Card } from '@/components/ui/card';
@@ -42,7 +42,11 @@ export default function Forecast({ weather, loading }) {
       label: 'Terasa seperti',
       value: `${Math.round(weather.current.apparent_temperature)}${DEGREE}C`,
     },
-    { icon: Clock3, label: 'Diamati', value: formatTime(weather.current.observed_at) },
+    {
+      icon: Gauge,
+      label: 'Tekanan',
+      value: weather.current.pressure ? `${Math.round(weather.current.pressure)} hPa` : '-',
+    },
   ];
 
   return (
@@ -65,7 +69,7 @@ export default function Forecast({ weather, loading }) {
           {hourlyItems.map((item, index) => (
             <div key={item.time} className={`hour ${index === 0 ? 'is-now' : ''}`}>
               <span>{index === 0 ? 'Kini' : formatHour(item.time)}</span>
-              <ConditionIcon condition={weather.current.condition} size={20} />
+              <ConditionIcon code={item.code} condition={weather.current.condition} size={20} />
               <strong>{Math.round(item.temperature)}{DEGREE}</strong>
               <small>
                 <Umbrella size={11} strokeWidth={2.2} aria-hidden="true" />

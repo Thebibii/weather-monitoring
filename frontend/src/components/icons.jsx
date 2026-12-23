@@ -23,8 +23,20 @@ const CONDITION_ICONS = {
   Salju: CloudSnow,
 };
 
-export function ConditionIcon({ condition, size = 22, strokeWidth = 1.8 }) {
-  const Icon = CONDITION_ICONS[condition] || CloudSun;
+const CODE_ICONS = [
+  [[0], Sun],
+  [[1, 2], CloudSun],
+  [[3], Cloud],
+  [[45, 48], CloudFog],
+  [[51, 53, 55, 56, 57], CloudDrizzle],
+  [[61, 63, 65, 66, 67, 80, 81, 82], CloudRain],
+  [[71, 73, 75, 77, 85, 86], CloudSnow],
+  [[95, 96, 99], CloudLightning],
+];
+
+export function ConditionIcon({ condition, code, size = 22, strokeWidth = 1.8 }) {
+  const byCode = CODE_ICONS.find(([codes]) => codes.includes(code))?.[1];
+  const Icon = byCode || CONDITION_ICONS[condition] || CloudSun;
   return <Icon size={size} strokeWidth={strokeWidth} aria-hidden="true" />;
 }
 

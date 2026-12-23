@@ -1,41 +1,35 @@
+import { NavLink } from 'react-router-dom';
 import { CloudSun, Star, Bell, UserRound } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useAuth } from '../context/AuthContext';
 
 const TABS = [
-  { id: 'cuaca', label: 'Cuaca', icon: CloudSun },
-  { id: 'favorit', label: 'Favorit', icon: Star },
-  { id: 'notifikasi', label: 'Notifikasi', icon: Bell },
-  { id: 'profil', label: 'Profil', icon: UserRound },
+  { to: '/', label: 'Cuaca', icon: CloudSun, end: true },
+  { to: '/favorit', label: 'Favorit', icon: Star },
+  { to: '/notifikasi', label: 'Notifikasi', icon: Bell },
+  { to: '/profil', label: 'Profil', icon: UserRound },
 ];
 
-export default function TabBar({ tab, unread, onChange }) {
+// Tab bar melayang untuk mobile, terhubung router.
+export default function TabBar() {
+  const { unread } = useAuth();
   return (
     <nav className="tabbar glass" aria-label="Navigasi utama">
-      {TABS.map(({ id, label, icon: Icon }) => (
-        <Button
-          key={id}
-          type="button"
-          variant="ghost"
-          className={tab === id ? 'active' : ''}
-          onClick={() => onChange(id)}
-          aria-current={tab === id ? 'page' : undefined}
+      {TABS.map(({ to, label, icon: Icon, end }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={end}
+          className={({ isActive }) => `tab-link ${isActive ? 'active' : ''}`}
         >
           <span className="tab-icon">
-            <Icon
-              size={21}
-              strokeWidth={tab === id ? 2.3 : 1.9}
-              fill={id === 'favorit' && tab === id ? 'currentColor' : 'none'}
-              aria-hidden="true"
-            />
-            {id === 'notifikasi' && unread > 0 && (
-              <Badge variant="destructive" className="badge" aria-label={`${unread} belum dibaca`}>
-                {unread}
-              </Badge>
+            <Icon size={21} strokeWidth={2} aria-hidden="true" />
+            {label === 'Notifikasi' && unread > 0 && (
+              <Badge variant="destructive" className="badge">{unread}</Badge>
             )}
           </span>
           <span>{label}</span>
-        </Button>
+        </NavLink>
       ))}
     </nav>
   );

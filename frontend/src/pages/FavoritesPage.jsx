@@ -1,0 +1,148 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Star, Bell, BellOff, Lock, Trash2 } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { favoritesApi } from '../api/favorites';
+import { useAuth } from '../context/AuthContext';
+import { ConditionIcon } from '../components/icons';
+import { DEGREE } from '../lib/format';
+import { locationSearch } from './WeatherPage';
+
+// Halaman favorit: kartu kota beserta cuaca dari endpoint agregasi.
+export default function FavoritesPage() {
+  const { user, ready } = useAuth();
+  const navigate = useNavigate();
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    try {
+      const body = await favoritesApi.weather();
+      setItems(body.data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => { if (ready) load(); }, [ready, load]);
+
+  async function toggleSubscription(item) {
+    await favoritesApi.setSubscription(item.id, !item.subscribed);
+    load();
+  }
+
+  async function remove(item) {
+    await favoritesApi.remove(item.id);
+    load();
+  }
+
+  if (ready && !user) {
+    return (
+      <Card className="glass-card glass">
+        <h2>Lokasi favorit</h2>
+        <p className="empty">
+          <Lock size={18} strokeWidth={2} aria-hidden="true" />
+          Login untuk melihat dan mengelola lokasi favorit.
+        </p>
+        <Button asChild className="primary page-cta">
+          <Link to="/profil">Masuk</Link>
+        </Button>
+      </Card>
+    );
+  }
+
+  return (
+    <section>
+      <header className="page-head">
+        <h1>Lokasi favorit</h1>
+        <p>Kota yang kamu simpan beserta cuaca terkininya.</p>
+      </header>
+      {error && <p className="error glass">{error}</p>}
+      {loading && (
+        <div className="favorites-grid" aria-hidden="true">
+          <Skeleton className="favorite-skeleton" />
+          <Skeleton className="favorite-skeleton" />
+          <Skeleton className="favorite-skeleton" />
+        </div>
+      )}
+      {!loading && items.length === 0 && (
+        <Card className="glass-card glass">
+          <p className="empty">
+            <Star size={18} strokeWidth={2} aria-hidden="true" />
+            Belum ada favorit. Simpan lokasi dari halaman Cuaca.
+          </p>
+        </Card>
+      )}
+      <div className="favorites-grid">
+        {items.map((item) => (
+          <Card key={item.id} className="favorite-card glass">
+            <button
+              type="button"
+              className="favorite-open"
+              onClick={() => navigate(locationSearch(item))}
+            >
+              <span className="favorite-name">{item.name}</span>
+              <span className="favorite-region">
+                {[item.admin2, item.admin1, item.country].filter(Boolean).join(', ')}
+              </span>
+              {item.weather ? (
+                <>
+                  <span className="favorite-temp">
+                    {Math.round(item.weather.current.temperature)}{DEGREE}
+                  </span>
+                  <span className="favorite-condition">
+                    <ConditionIcon condition={item.weather.current.condition} size={18} />
+                    {item.weather.current.condition}
+                  </span>
+                </>
+              ) : (
+                <span className="favorite-condition">{item.weather_error}</span>
+              )}
+            </button>
+            <div className="favorite-actions">
+              <Badge
+                variant={item.subscribed ? 'default' : 'secondary'}
+                className={`status-pill ${item.subscribed ? 'on' : ''}`}
+              >
+                {item.subscribed
+                  ? <Bell size={13} strokeWidth={2.2} aria-hidden="true" />
+                  : <BellOff size={13} strokeWidth={2.2} aria-hidden="true" />}
+                {item.subscribed ? 'Notifikasi aktif' : 'Notifikasi mati'}
+              </Badge>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="glass-button small"
+                onClick={() => toggleSubscription(item)}
+              >
+                {item.subscribed ? 'Matikan' : 'Nyalakan'}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="icon-button"
+                onClick={() => remove(item)}
+                aria-label={`Hapus ${item.name} dari favorit`}
+              >
+                <Trash2 size={16} strokeWidth={2.1} aria-hidden="true" />
+              </Button>
+            </div>
+          </Card>
+        ))}
+      </div>
+    </section>
+  );
+}
