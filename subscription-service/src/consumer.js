@@ -26,7 +26,7 @@ async function processWeatherEvent(fields) {
   let created = 0;
   for (const row of rows) {
     const temperature = fields.temperature
-      ? `${Number(fields.temperature).toLocaleString('id-ID', { maximumFractionDigits: 1 })}Â°C`
+      ? `${Number(fields.temperature).toLocaleString('id-ID', { maximumFractionDigits: 1 })}°C`
       : 'Suhu tidak diketahui';
     const message = `${temperature}, ${fields.condition || 'kondisi tidak diketahui'}`
       + (fields.humidity ? `, kelembapan ${fields.humidity}%` : '');

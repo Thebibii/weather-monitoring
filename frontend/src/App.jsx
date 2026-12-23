@@ -14,15 +14,15 @@ const DEFAULT_LOCATION = {
 };
 
 const CONDITION_ICONS = {
-  Cerah: 'â˜€ï¸',
-  'Cerah berawan': 'ðŸŒ¤ï¸',
-  'Berawan sebagian': 'â›…',
-  Mendung: 'â˜ï¸',
-  Kabut: 'ðŸŒ«ï¸',
-  Gerimis: 'ðŸŒ¦ï¸',
-  Hujan: 'ðŸŒ§ï¸',
-  'Hujan deras': 'â›ˆï¸',
-  'Badai petir': 'â›ˆï¸',
+  Cerah: '☀️',
+  'Cerah berawan': '🌤️',
+  'Berawan sebagian': '⛅',
+  Mendung: '☁️',
+  Kabut: '🌫️',
+  Gerimis: '🌦️',
+  Hujan: '🌧️',
+  'Hujan deras': '⛈️',
+  'Badai petir': '⛈️',
 };
 
 function formatTime(iso) {
@@ -220,22 +220,22 @@ export default function App() {
         {weather && (
           <>
             <div className="temperature">
-              {Math.round(weather.current.temperature)}Â°
+              {Math.round(weather.current.temperature)}°
             </div>
             <p className="condition">
-              {CONDITION_ICONS[weather.current.condition] || 'ðŸŒ¡ï¸'}{' '}
-              {weather.current.condition} Â· Terasa {Math.round(weather.current.apparent_temperature)}Â°
+              {CONDITION_ICONS[weather.current.condition] || '🌡️'}{' '}
+              {weather.current.condition} · Terasa {Math.round(weather.current.apparent_temperature)}°
             </p>
             <p className="meta">
               {weather.meta.stale
-                ? `Data terakhir Â· diperbarui ${formatTime(weather.meta.fetched_at)}`
-                : `Sumber ${weather.meta.source} Â· ${formatTime(weather.meta.fetched_at)}`}
+                ? `Data terakhir · diperbarui ${formatTime(weather.meta.fetched_at)}`
+                : `Sumber ${weather.meta.source} · ${formatTime(weather.meta.fetched_at)}`}
             </p>
           </>
         )}
         <div className="actions">
           <button type="button" onClick={() => loadWeather(location, true)} disabled={loading}>
-            {loading ? 'Memuatâ€¦' : 'â†» Perbarui'}
+            {loading ? 'Memuat…' : '↻ Perbarui'}
           </button>
           <button
             type="button"
@@ -243,7 +243,7 @@ export default function App() {
             onClick={toggleFavorite}
             aria-label="Simpan sebagai favorit"
           >
-            {currentFavorite ? 'â˜… Favorit aktif' : 'â˜† Favorit'}
+            {currentFavorite ? '★ Favorit aktif' : '☆ Favorit'}
           </button>
           <button
             type="button"
@@ -251,7 +251,7 @@ export default function App() {
             onClick={toggleSubscription}
             aria-label="Nyalakan notifikasi lokasi ini"
           >
-            {currentFavorite?.subscribed ? 'ðŸ”” Notifikasi aktif' : 'ðŸ”• Nyalakan Notifikasi'}
+            {currentFavorite?.subscribed ? '🔔 Notifikasi aktif' : '🔕 Nyalakan Notifikasi'}
           </button>
         </div>
       </header>
@@ -290,7 +290,7 @@ export default function App() {
                 <div className="metrics">
                   <div><span>Kelembapan</span><strong>{weather.current.humidity}%</strong></div>
                   <div><span>Angin</span><strong>{weather.current.wind_speed} km/j</strong></div>
-                  <div><span>Terasa seperti</span><strong>{Math.round(weather.current.apparent_temperature)}Â°C</strong></div>
+                  <div><span>Terasa seperti</span><strong>{Math.round(weather.current.apparent_temperature)}°C</strong></div>
                   <div><span>Diamati</span><strong>{formatTime(weather.current.observed_at)}</strong></div>
                 </div>
               </section>
@@ -301,7 +301,7 @@ export default function App() {
                   {hourlyItems.map((item) => (
                     <div key={item.time} className="hour">
                       <span>{formatHour(item.time)}</span>
-                      <strong>{Math.round(item.temperature)}Â°</strong>
+                      <strong>{Math.round(item.temperature)}°</strong>
                       <small>{item.rain ?? 0}% hujan</small>
                     </div>
                   ))}
@@ -315,7 +315,7 @@ export default function App() {
                     <li key={item.time}>
                       <span>{new Date(item.time).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })}</span>
                       <span>{item.rain ?? 0}% hujan</span>
-                      <strong>{Math.round(item.min)}Â° â€“ {Math.round(item.max)}Â°</strong>
+                      <strong>{Math.round(item.min)}° – {Math.round(item.max)}°</strong>
                     </li>
                   ))}
                 </ul>
@@ -340,7 +340,7 @@ export default function App() {
                   >
                     <strong>{fav.name}</strong>
                     <span>{[fav.admin1, fav.country].filter(Boolean).join(', ')}</span>
-                    <span>{fav.subscribed ? 'ðŸ”” Notifikasi aktif' : 'ðŸ”• Notifikasi mati'}</span>
+                    <span>{fav.subscribed ? '🔔 Notifikasi aktif' : '🔕 Notifikasi mati'}</span>
                   </button>
                 </li>
               ))}
@@ -407,12 +407,12 @@ export default function App() {
       )}
 
       <nav className="tabbar" aria-label="Navigasi utama">
-        <button type="button" className={tab === 'cuaca' ? 'active' : ''} onClick={() => setTab('cuaca')}>ðŸŒ¤ï¸<span>Cuaca</span></button>
-        <button type="button" className={tab === 'favorit' ? 'active' : ''} onClick={() => { setTab('favorit'); loadFavorites().catch(() => {}); }}>â˜…<span>Favorit</span></button>
+        <button type="button" className={tab === 'cuaca' ? 'active' : ''} onClick={() => setTab('cuaca')}>🌤️<span>Cuaca</span></button>
+        <button type="button" className={tab === 'favorit' ? 'active' : ''} onClick={() => { setTab('favorit'); loadFavorites().catch(() => {}); }}>★<span>Favorit</span></button>
         <button type="button" className={tab === 'notifikasi' ? 'active' : ''} onClick={() => { setTab('notifikasi'); loadNotifications().catch(() => {}); }}>
-          ðŸ””<span>Notifikasi{unread > 0 ? ` (${unread})` : ''}</span>
+          🔔<span>Notifikasi{unread > 0 ? ` (${unread})` : ''}</span>
         </button>
-        <button type="button" className={tab === 'profil' ? 'active' : ''} onClick={() => setTab('profil')}>ðŸ‘¤<span>Profil</span></button>
+        <button type="button" className={tab === 'profil' ? 'active' : ''} onClick={() => setTab('profil')}>👤<span>Profil</span></button>
       </nav>
     </div>
   );

@@ -89,7 +89,11 @@ class OpenMeteoClient
                 'weather_code' => $code,
                 'condition' => self::conditionLabel($code),
                 'wind_speed' => $current['wind_speed_10m'] ?? null,
-                'observed_at' => $current['time'] ?? null,
+                // Waktu Open-Meteo adalah waktu lokal lokasi tanpa offset;
+                // tempelkan timezone lokasi agar instant-nya benar.
+                'observed_at' => isset($current['time'])
+                    ? (new \DateTimeImmutable($current['time'], new \DateTimeZone($response->json('timezone') ?: ($timezone ?: 'UTC'))))->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM)
+                    : null,
             ],
             'hourly' => $response->json('hourly', []),
             'daily' => $response->json('daily', []),
