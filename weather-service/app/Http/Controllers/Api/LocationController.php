@@ -1,29 +1,22 @@
 <?php
+
 namespace App\Http\Controllers\Api;
+
 use App\Http\Controllers\Controller;
-use App\Services\OpenMeteoClient;
+use App\Http\Requests\SearchLocationRequest;
+use App\Services\WeatherService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Throwable;
+
+// Controller tipis: validasi lewat FormRequest, logika di service layer.
 class LocationController extends Controller
 {
-    public function search(Request $request, OpenMeteoClient $client): JsonResponse
+    public function search(SearchLocationRequest $request, WeatherService $service): JsonResponse
     {
-        $validated = $request->validate([
-            'q' => ['required', 'string', 'min:2', 'max:100'],
+        $data = $service->searchLocations($request->validated()['q']);
+
+        return response()->json([
+            'message' => 'Hasil pencarian lokasi.',
+            'data' => $data,
         ]);
-        try {
-            $locations = $client->searchLocations($validated['q']);
-        } catch (Throwable $e) {
-            Log::warning('weather.location_search_failed', [
-                'query' => $validated['q'],
-                'error' => $e->getMessage(),
-            ]);
-            return response()->json([
-                'message' => 'Layanan pencarian lokasi sedang tidak tersedia.',
-            ], 502);
-        }
-        return response()->json(['data' => $locations]);
     }
 }
