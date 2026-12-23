@@ -1034,7 +1034,6 @@ button:focus-visible, input:focus-visible {
   position: fixed;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
   color: #fff;
   border-radius: 28px;
   border: 1px solid rgba(255,255,255,.42);
@@ -1050,3 +1049,10 @@ button:focus-visible, input:focus-visible {
   border: 1px solid rgba(255,255,255,.42);
 }
 .alert-dialog-danger:hover { filter: brightness(1.08); }
+/* Dialog: pemusatan translate ditangani utilitas shadcn, jangan dobel. */
+.alert-dialog-glass { transform: none; }
+.favorites-grid .favorite-skeleton {
+  background-color: rgba(255,255,255,.14);
+  background-image: linear-gradient(100deg, rgba(255,255,255,.12) 40%, rgba(255,255,255,.30) 50%, rgba(255,255,255,.12) 60%);
+  background-size: 200% 100%;
+}
