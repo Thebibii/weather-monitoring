@@ -5,6 +5,16 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { favoritesApi } from '../api/favorites';
 import { useAuth } from '../context/AuthContext';
 import { ConditionIcon } from '../components/icons';
@@ -20,6 +30,7 @@ export default function FavoritesPage() {
   const [error, setError] = useState('');
   const [lastRemoved, setLastRemoved] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   const load = useCallback(async () => {
     if (!user) {
@@ -199,7 +210,7 @@ export default function FavoritesPage() {
                 variant="ghost"
                 size="icon"
                 className="icon-button"
-                onClick={() => remove(item)}
+                onClick={() => setPendingDelete(item)}
                 disabled={busyId === item.id}
                 aria-label={`Hapus ${item.name} dari favorit`}
               >
@@ -209,6 +220,38 @@ export default function FavoritesPage() {
           </Card>
         ))}
       </div>
+      <AlertDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => { if (!open) setPendingDelete(null); }}
+      >
+        <AlertDialogContent className="alert-dialog-glass glass">
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Hapus {pendingDelete?.name} dari favorit?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="alert-dialog-description">
+              Lokasi ini akan dihapus dari daftar favorit
+              {pendingDelete?.subscribed
+                ? ' dan notifikasi cuacanya berhenti'
+                : ''}
+              . Anda masih bisa mengurungkannya setelah dihapus.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="glass-button">Batal</AlertDialogCancel>
+            <AlertDialogAction
+              className="alert-dialog-danger"
+              onClick={() => {
+                const item = pendingDelete;
+                setPendingDelete(null);
+                if (item) remove(item);
+              }}
+            >
+              Hapus favorit
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

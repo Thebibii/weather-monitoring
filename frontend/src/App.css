@@ -1028,3 +1028,21 @@ button:focus-visible, input:focus-visible {
     grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
   }
 }
+/* Jarak bar urungkan dan dialog konfirmasi hapus favorit. */
+.undo-bar { margin-bottom: 18px; }
+.alert-dialog-glass {
+  color: #fff;
+  border-radius: 28px;
+  border: 1px solid rgba(255,255,255,.42);
+  background: linear-gradient(160deg, rgba(52,105,155,.94), rgba(20,55,92,.96));
+  box-shadow: 0 28px 70px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.45);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+}
+.alert-dialog-description { color: rgba(255,255,255,.78); }
+.alert-dialog-danger {
+  background: linear-gradient(135deg, #ff6b6b, #d93636);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.42);
+}
+.alert-dialog-danger:hover { filter: brightness(1.08); }
