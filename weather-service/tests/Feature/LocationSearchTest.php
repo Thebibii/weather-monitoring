@@ -78,6 +78,43 @@ class LocationSearchTest extends TestCase
             ->assertJsonPath('data.0.id', 1633375)
             ->assertJsonPath('data.0.admin1', 'Sumatera Barat')
             ->assertJsonPath('data.0.admin2', 'Kota Padang Panjang')
-            ->assertJsonPath('data.1.admin1', 'Aceh');
+            ->assertJsonCount(1, 'data');
+    }
+
+    public function test_search_filters_irrelevant_villages_and_foreign_results(): void
+    {
+        Http::fake([
+            'geocoding-api.open-meteo.com/*' => Http::response(['results' => [
+                [
+                    'id' => 1633419, 'name' => 'Kota Padang',
+                    'admin1' => 'Sumatera Barat', 'admin2' => 'Kotamadya Padang',
+                    'country' => 'Indonesia', 'country_code' => 'ID',
+                    'latitude' => -0.94924, 'longitude' => 100.35427,
+                    'timezone' => 'Asia/Jakarta', 'population' => 942938,
+                    'feature_code' => 'PPLA',
+                ],
+                [
+                    'id' => 1696772, 'name' => 'Padang',
+                    'admin1' => 'Bicol', 'admin2' => 'Province of Albay',
+                    'country' => 'Filipina', 'country_code' => 'PH',
+                    'latitude' => 13.2196, 'longitude' => 123.7655,
+                    'timezone' => 'Asia/Manila', 'population' => 2187,
+                    'feature_code' => 'PPL',
+                ],
+                [
+                    'id' => 1473329, 'name' => 'Padang',
+                    'admin1' => 'Aceh', 'admin2' => 'Kabupaten Gayo Lues',
+                    'country' => 'Indonesia', 'country_code' => 'ID',
+                    'latitude' => 4.0567, 'longitude' => 97.0697,
+                    'timezone' => 'Asia/Jakarta', 'feature_code' => 'PPL',
+                ],
+            ]]),
+        ]);
+
+        $this->getJson('/api/locations/search?q=Padang')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.name', 'Kota Padang')
+            ->assertJsonPath('data.0.admin2', 'Kota Padang');
     }
 }

@@ -65,14 +65,14 @@ class OpenMeteoClient
 
         $normalizedQuery = $this->normalizeName($query);
 
-        return collect($results)
+        return collect($this->filterRelevant($results, $normalizedQuery))
             ->sortByDesc(fn (array $item): int => $this->rank($item, $normalizedQuery))
-            ->take(8)
+            ->take(5)
             ->map(fn (array $item): array => [
                 'id' => $item['id'] ?? null,
                 'name' => $item['name'] ?? '',
-                'admin1' => $item['admin1'] ?? null,
-                'admin2' => $item['admin2'] ?? null,
+                'admin1' => $this->cleanAdmin($item['admin1'] ?? null),
+                'admin2' => $this->cleanAdmin($item['admin2'] ?? null),
                 'country' => $item['country'] ?? null,
                 'latitude' => (float) ($item['latitude'] ?? 0),
                 'longitude' => (float) ($item['longitude'] ?? 0),
@@ -112,6 +112,10 @@ class OpenMeteoClient
         }
         if (str_starts_with((string) ($item['feature_code'] ?? ''), 'PPLA')) {
             $score += 5_000_000;
+        }
+        if (($item['country_code'] ?? null) === 'ID'
+            || ($item['country'] ?? null) === 'Indonesia') {
+            $score += 20_000_000;
         }
 
         return $score;
@@ -186,5 +190,49 @@ class OpenMeteoClient
             96, 99 => 'Badai petir dengan es',
             default => 'Tidak diketahui',
         };
+    }
+
+    /**
+     * Buang hasil yang tidak relevan: desa kecil bernama sama dan lokasi
+     * luar negeri tidak perlu tampil bila kota Indonesia yang dicari ada.
+     *
+     * @param  array<int|string, array<string, mixed>>  $results
+     * @return array<int, array<string, mixed>>
+     */
+    private function filterRelevant(array $results, string $normalizedQuery): array
+    {
+        $items = array_values($results);
+
+        $indonesian = array_filter($items, fn (array $item): bool => ($item['country_code'] ?? null) === 'ID'
+            || ($item['country'] ?? null) === 'Indonesia');
+        if ($indonesian !== []) {
+            $items = array_values($indonesian);
+        }
+
+        $exact = array_filter($items, fn (array $item): bool => $this->normalizeName((string) ($item['name'] ?? '')) === $normalizedQuery);
+        if ($exact !== []) {
+            $items = array_values($exact);
+        }
+
+        $significant = array_filter($items, fn (array $item): bool => str_starts_with((string) ($item['feature_code'] ?? ''), 'PPLA')
+            || (int) ($item['population'] ?? 0) >= 10000);
+        if ($significant !== []) {
+            $items = array_values($significant);
+        }
+
+        return $items;
+    }
+
+    private function cleanAdmin(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $value = preg_replace('/^Kotamadya\s+/i', 'Kota ', $value);
+        $value = preg_replace('/^Daerah Tingkat I\s+/i', '', $value);
+        $value = preg_replace('/^Propinsi\s+/i', '', $value);
+
+        return trim($value);
     }
 }
