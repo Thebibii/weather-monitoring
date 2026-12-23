@@ -83,7 +83,8 @@ export default function ProfilePage() {
       </header>
       {notice && <p className="notice glass">{notice}</p>}
       {error && <p className="error glass">{error}</p>}
-      <Card className="glass-card glass">
+      <div className="profile-grid">
+      <Card className="glass-card glass profile-card">
         <div className="profile">
           <Avatar className="avatar">
             <AvatarFallback className="avatar-fallback">{initials}</AvatarFallback>
@@ -130,8 +131,9 @@ export default function ProfilePage() {
             Simpan nama
           </Button>
         </form>
+      </Card>
 
-        <Separator className="auth-separator" />
+      <Card className="glass-card glass profile-card">
         <form className="auth" onSubmit={handlePassword}>
           <div className="card-head">
             <h3>Ganti password</h3>
@@ -166,6 +168,7 @@ export default function ProfilePage() {
           </Button>
         </form>
       </Card>
+      </div>
     </section>
   );
 }

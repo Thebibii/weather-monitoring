@@ -669,7 +669,7 @@ button:focus-visible, input:focus-visible {
 .favorite-actions .icon-button { margin-left: auto; }
 .glass-button.small { min-height: 36px; padding: 7px 13px; font-size: 13.5px; }
 .favorite-skeleton { height: 210px; border-radius: 28px; }
-.profile-layout { max-width: 640px; }
+.profile-layout { max-width: none; }
 
 @media (min-width: 900px) {
   .app {
@@ -1015,4 +1015,16 @@ button:focus-visible, input:focus-visible {
   background: linear-gradient(100deg, rgba(255,255,255,.14) 40%, rgba(255,255,255,.32) 50%, rgba(255,255,255,.14) 60%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
+}
+/* Profil desktop: kartu akun di kiri, kartu ganti password di kanan. */
+.profile-grid {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+.profile-card { min-width: 0; }
+@media (min-width: 900px) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+  }
 }
