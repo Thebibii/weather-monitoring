@@ -24,6 +24,18 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
+function NotFoundPage() {
+  return (
+    <Card className="glass-card glass">
+      <h2>Halaman tidak ditemukan</h2>
+      <p className="empty">Alamat yang Anda buka tidak ada di aplikasi ini.</p>
+      <Button asChild className="primary page-cta">
+        <Link to="/">Kembali ke Cuaca</Link>
+      </Button>
+    </Card>
+  );
+}
+
 // Router: cuaca publik, masuk/register terpisah, sisanya privat.
 export default function App() {
   return (
@@ -37,7 +49,7 @@ export default function App() {
             <Route path="favorit" element={<ProtectedRoute><FavoritesPage /></ProtectedRoute>} />
             <Route path="notifikasi" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
             <Route path="profil" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
       </AuthProvider>

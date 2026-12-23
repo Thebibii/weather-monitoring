@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import TopBar from '../components/TopBar';
 import TabBar from '../components/TabBar';
 
@@ -7,6 +7,17 @@ import TabBar from '../components/TabBar';
 // mobile, tema langit diteruskan dari halaman cuaca.
 export default function AppLayout() {
   const [theme, setTheme] = useState('theme-cloudy');
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const titles = {
+      '/favorit': 'Favorit \u2014 Cuaca',
+      '/notifikasi': 'Notifikasi \u2014 Cuaca',
+      '/profil': 'Profil \u2014 Cuaca',
+      '/login': 'Masuk \u2014 Cuaca',
+      '/register': 'Daftar \u2014 Cuaca',
+    };
+    if (titles[pathname]) document.title = titles[pathname];
+  }, [pathname]);
   return (
     <div className={`app ${theme}`}>
       <TopBar />
