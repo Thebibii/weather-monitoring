@@ -10,7 +10,7 @@ import { useAuth } from '../context/AuthContext';
 // Tujuan setelah masuk hanya boleh path internal aplikasi ini.
 function safeNext(value) {
   if (!value || !value.startsWith('/') || value.startsWith('//')) return '/';
-  if (value.startsWith('/masuk') || value.startsWith('/daftar')) return '/';
+  if (value.startsWith('/login') || value.startsWith('/register')) return '/';
   return value;
 }
 
@@ -54,7 +54,7 @@ export default function AuthPage({ mode }) {
     }
   }
 
-  const switchTo = isRegister ? '/masuk' : '/daftar';
+  const switchTo = isRegister ? '/login' : '/register';
   const switchHref = next === '/' ? switchTo : `${switchTo}?next=${encodeURIComponent(next)}`;
 
   return (

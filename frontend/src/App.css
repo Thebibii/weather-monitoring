@@ -866,7 +866,7 @@ button:focus-visible, input:focus-visible {
   .brand-text small { display: none; }
   .brand-text strong { font-size: 17px; }
 }
-/* Navbar kondisional dan halaman masuk/daftar. */
+/* Navbar kondisional dan halaman masuk/register. */
 .top-auth-actions {
   display: inline-flex;
   align-items: center;

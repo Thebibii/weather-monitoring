@@ -11,7 +11,7 @@ const USER_TABS = [
 ];
 const GUEST_TABS = [
   { to: '/', label: 'Cuaca', icon: CloudSun, end: true },
-  { to: '/masuk', label: 'Masuk', icon: LogIn },
+  { to: '/login', label: 'Masuk', icon: LogIn },
 ];
 
 // Tab bar mobile mengikuti status login, sama seperti top bar.

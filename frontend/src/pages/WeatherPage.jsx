@@ -130,7 +130,7 @@ export default function WeatherPage() {
   function requireLogin() {
     if (user) return true;
     const next = encodeURIComponent(window.location.pathname + window.location.search);
-    navigate('/masuk?next=' + next);
+    navigate('/login?next=' + next);
     return false;
   }
 

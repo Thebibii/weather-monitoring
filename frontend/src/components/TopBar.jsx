@@ -62,8 +62,8 @@ export default function TopBar() {
         </Link>
       ) : (
         <div className="top-auth-actions">
-          <Link to="/masuk" className="top-login-ghost">Masuk</Link>
-          <Link to="/daftar" className="top-login">Daftar</Link>
+          <Link to="/login" className="top-login-ghost">Masuk</Link>
+          <Link to="/register" className="top-login">Daftar</Link>
         </div>
       ))}
     </header>

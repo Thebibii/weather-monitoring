@@ -11,7 +11,7 @@ import { favoritesApi } from '../api/favorites';
 import { useAuth } from '../context/AuthContext';
 
 // Profil hanya untuk akun yang sudah login: identitas, ringkasan,
-// ubah nama, ganti password, keluar. Masuk/daftar halaman sendiri.
+// ubah nama, ganti password, keluar. Masuk/register halaman sendiri.
 export default function ProfilePage() {
   const { user, unread, logout, updateProfile, changePassword } = useAuth();
   const navigate = useNavigate();

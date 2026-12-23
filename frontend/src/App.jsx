@@ -16,12 +16,12 @@ function ProtectedRoute({ children }) {
   if (!ready) return <p className="notice glass">Memeriksa sesi...</p>;
   if (!user) {
     const next = encodeURIComponent(location.pathname + location.search);
-    return <Navigate to={`/masuk?next=${next}`} replace />;
+    return <Navigate to={`/login?next=${next}`} replace />;
   }
   return children;
 }
 
-// Router: cuaca publik, masuk/daftar terpisah, sisanya privat.
+// Router: cuaca publik, masuk/register terpisah, sisanya privat.
 export default function App() {
   return (
     <BrowserRouter>
@@ -29,8 +29,8 @@ export default function App() {
         <Routes>
           <Route element={<AppLayout />}>
             <Route index element={<WeatherPage />} />
-            <Route path="masuk" element={<AuthPage mode="login" />} />
-            <Route path="daftar" element={<AuthPage mode="register" />} />
+            <Route path="login" element={<AuthPage mode="login" />} />
+            <Route path="register" element={<AuthPage mode="register" />} />
             <Route path="favorit" element={<ProtectedRoute><FavoritesPage /></ProtectedRoute>} />
             <Route path="notifikasi" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
             <Route path="profil" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
