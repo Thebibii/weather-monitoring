@@ -51,6 +51,12 @@ return [
     */
 
     'channels' => [
+        'json' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/weather-json.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'formatter' => Monolog\Formatter\JsonFormatter::class,
+        ],
 
         'stack' => [
             'driver' => 'stack',

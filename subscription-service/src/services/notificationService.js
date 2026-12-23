@@ -4,12 +4,27 @@ const { NotFoundError } = require('../exceptions');
 const { log } = require('../logger');
 
 // Service layer notifikasi, termasuk pembuatan dari event weather.updated.
-async function list(userId) {
-  const rows = await notificationRepository.listByUser(userId);
+async function list(userId, { limit = 50, offset = 0 } = {}) {
+  const safeLimit = Math.min(Math.max(Number(limit) || 50, 1), 100);
+  const safeOffset = Math.max(Number(offset) || 0, 0);
+  const [rows, counts] = await Promise.all([
+    notificationRepository.listByUser(userId, safeLimit, safeOffset),
+    notificationRepository.countByUser(userId),
+  ]);
   return {
     data: rows,
-    meta: { unread: rows.filter((row) => !row.is_read).length },
+    meta: {
+      unread: counts.unread,
+      total: counts.total,
+      limit: safeLimit,
+      offset: safeOffset,
+    },
   };
+}
+
+async function markAllRead(userId) {
+  const updated = await notificationRepository.markAllRead(userId);
+  return { updated };
 }
 
 async function markRead(userId, notificationId) {
@@ -45,4 +60,4 @@ async function createFromWeatherEvent(fields) {
   return created;
 }
 
-module.exports = { list, markRead, createFromWeatherEvent };
+module.exports = { list, markRead, markAllRead, createFromWeatherEvent };

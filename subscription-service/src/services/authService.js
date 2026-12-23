@@ -26,6 +26,9 @@ async function register({ name, email, password }) {
   if (!name || !email || !password) {
     throw new ValidationError('Nama, email, dan password wajib diisi.');
   }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
+    throw new ValidationError('Format email tidak valid.');
+  }
   if (String(password).length < 8) {
     throw new ValidationError('Password minimal 8 karakter.');
   }
@@ -59,4 +62,13 @@ async function login({ email, password }) {
   return { user: presentUser(user), token: issueToken(user) };
 }
 
-module.exports = { register, login };
+async function updateProfile(userId, { name }) {
+  const trimmed = String(name || '').trim();
+  if (trimmed.length < 2) {
+    throw new ValidationError('Nama minimal 2 karakter.');
+  }
+  const user = await userRepository.updateName(userId, trimmed);
+  return { user: presentUser(user) };
+}
+
+module.exports = { register, login, updateProfile };

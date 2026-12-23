@@ -32,7 +32,7 @@ class WeatherService
         try {
             return $this->client->searchLocations($query);
         } catch (Throwable $e) {
-            Log::warning('weather.location_search_failed', [
+            Log::channel('json')->warning('weather.location_search_failed', [
                 'query' => $query,
                 'error' => $e->getMessage(),
             ]);
@@ -66,7 +66,7 @@ class WeatherService
                 $validated['timezone'] ?? null,
             );
         } catch (Throwable $e) {
-            Log::warning('weather.current_fetch_failed', [
+            Log::channel('json')->warning('weather.current_fetch_failed', [
                 'location_key' => $locationKey,
                 'error' => $e->getMessage(),
             ]);

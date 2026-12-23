@@ -1,12 +1,12 @@
 const { pool } = require('../db');
 
 // Repository notifikasi. Insert idempoten lewat unique (event_id, user_id).
-async function listByUser(userId, limit = 50) {
+async function listByUser(userId, limit = 50, offset = 0) {
   const { rows } = await pool.query(
     `SELECT id, favorite_id, title, message, payload, is_read, created_at
      FROM notifications WHERE user_id = $1
-     ORDER BY created_at DESC LIMIT $2`,
-    [userId, limit]
+     ORDER BY created_at DESC LIMIT $2 OFFSET $3`,
+    [userId, limit, offset]
   );
   return rows;
 }
@@ -29,4 +29,22 @@ async function createIdempotent({ userId, favoriteId, eventId, title, message, p
   return result.rowCount;
 }
 
-module.exports = { listByUser, markRead, createIdempotent };
+async function countByUser(userId) {
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS total,
+            COUNT(*) FILTER (WHERE is_read = false)::int AS unread
+     FROM notifications WHERE user_id = $1`,
+    [userId]
+  );
+  return rows[0];
+}
+
+async function markAllRead(userId) {
+  const { rowCount } = await pool.query(
+    'UPDATE notifications SET is_read = true WHERE user_id = $1 AND is_read = false',
+    [userId]
+  );
+  return rowCount;
+}
+
+module.exports = { listByUser, markRead, createIdempotent, countByUser, markAllRead };

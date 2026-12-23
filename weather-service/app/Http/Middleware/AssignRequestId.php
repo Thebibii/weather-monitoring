@@ -23,8 +23,16 @@ class AssignRequestId
         $request->attributes->set('request_id', $requestId);
         Log::withContext(['requestId' => $requestId]);
 
+        $started = microtime(true);
         $response = $next($request);
         $response->headers->set('X-Request-Id', $requestId);
+        Log::channel('json')->info('weather.access', [
+            'service' => 'weather-service',
+            'method' => $request->method(),
+            'path' => $request->path(),
+            'status' => $response->getStatusCode(),
+            'duration_ms' => (int) round((microtime(true) - $started) * 1000),
+        ]);
 
         return $response;
     }

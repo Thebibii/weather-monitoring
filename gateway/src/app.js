@@ -8,6 +8,7 @@ const { policy } = require('./policy');
 const { proxy, checkDownstream, circuitStates } = require('./upstream');
 const { metrics } = require('./metrics');
 const { notFound, errorHandler } = require('./failures');
+const { favoritesWeather } = require('./favoritesWeather');
 
 // Gateway ramping: wiring middleware dan route saja. Logika tiap
 // tanggung jawab ada di modulnya masing-masing.
@@ -64,10 +65,14 @@ app.get('/api/weather/current', proxy('weather', { keepApiPrefix: true }));
 app.post('/api/auth/register', loginLimiter, proxy('subscription'));
 app.post('/api/auth/login', loginLimiter, proxy('subscription'));
 app.get('/api/auth/me', proxy('subscription'));
+app.patch('/api/auth/me', proxy('subscription'));
+app.post('/api/auth/logout', proxy('subscription'));
+app.get('/api/favorites/weather', favoritesWeather);
 app.all('/api/favorites', proxy('subscription'));
 app.all('/api/favorites/:id', proxy('subscription'));
 app.all('/api/favorites/:id/subscription', proxy('subscription'));
 app.all('/api/notifications', proxy('subscription'));
+app.patch('/api/notifications/read-all', proxy('subscription'));
 app.all('/api/notifications/:id/read', proxy('subscription'));
 
 app.use(notFound);

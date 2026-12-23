@@ -16,4 +16,15 @@ function me(req, res) {
   res.json({ message: 'Profil pengguna.', data: { user: req.user } });
 }
 
-module.exports = { register, login, me };
+const updateMe = asyncHandler(async (req, res) => {
+  const data = await authService.updateProfile(req.user.id, req.body || {});
+  res.json({ message: 'Profil diperbarui.', data });
+});
+
+function logout(req, res) {
+  // JWT bersifat stateless; klien membuang tokennya. Endpoint ini
+  // memberi titik akhir yang jelas untuk alur keluar.
+  res.json({ message: 'Sampai jumpa.' });
+}
+
+module.exports = { register, login, me, updateMe, logout };

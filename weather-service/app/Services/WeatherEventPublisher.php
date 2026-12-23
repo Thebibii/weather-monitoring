@@ -52,7 +52,7 @@ class WeatherEventPublisher
             }
             $redis->executeRaw($args);
 
-            Log::info('weather.event_published', [
+            Log::channel('json')->info('weather.event_published', [
                 'location_key' => $snapshot->location_key,
             ]);
 
@@ -61,7 +61,7 @@ class WeatherEventPublisher
             // Kegagalan publish tidak menggagalkan respons cuaca, tetapi
             // dicatat supaya terlihat. Trade-off ini disadari: tanpa
             // outbox pattern, event bisa hilang bila Redis mati.
-            Log::warning('weather.event_publish_failed', [
+            Log::channel('json')->warning('weather.event_publish_failed', [
                 'location_key' => $snapshot->location_key,
                 'error' => $e->getMessage(),
             ]);

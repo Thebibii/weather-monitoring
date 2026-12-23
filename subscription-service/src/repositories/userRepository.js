@@ -17,4 +17,12 @@ async function findByEmail(email) {
   return rows[0] || null;
 }
 
-module.exports = { createUser, findByEmail };
+async function updateName(userId, name) {
+  const { rows } = await pool.query(
+    'UPDATE users SET name = $2 WHERE id = $1 RETURNING id, name, email',
+    [userId, name]
+  );
+  return rows[0] || null;
+}
+
+module.exports = { createUser, findByEmail, updateName };
