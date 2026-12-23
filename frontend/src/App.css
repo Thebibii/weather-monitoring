@@ -1031,6 +1031,10 @@ button:focus-visible, input:focus-visible {
 /* Jarak bar urungkan dan dialog konfirmasi hapus favorit. */
 .undo-bar { margin-bottom: 18px; }
 .alert-dialog-glass {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   color: #fff;
   border-radius: 28px;
   border: 1px solid rgba(255,255,255,.42);

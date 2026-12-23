@@ -224,7 +224,7 @@ export default function FavoritesPage() {
         open={pendingDelete !== null}
         onOpenChange={(open) => { if (!open) setPendingDelete(null); }}
       >
-        <AlertDialogContent className="alert-dialog-glass glass">
+        <AlertDialogContent className="alert-dialog-glass">
           <AlertDialogHeader>
             <AlertDialogTitle>
               Hapus {pendingDelete?.name} dari favorit?
