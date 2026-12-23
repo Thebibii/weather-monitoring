@@ -116,13 +116,22 @@ export default function WeatherPage() {
   }, [user]);
 
   useEffect(() => { if (location) loadWeather(location); }, [location, loadWeather]);
+
+  // Data kota sebelumnya tidak boleh tampil di bawah nama/wilayah kota
+  // baru selama pemuatan. Refresh kota yang sama tetap menampilkan data
+  // lama sampai data segar tiba.
+  const visibleWeather = weather && location
+    && Math.abs(Number(weather.location.latitude) - location.latitude) < 0.01
+    && Math.abs(Number(weather.location.longitude) - location.longitude) < 0.01
+    ? weather
+    : null;
   useEffect(() => { loadFavorites(); }, [loadFavorites]);
 
   useEffect(() => {
-    document.title = weather && location
-      ? `${location.name} ${Math.round(weather.current.temperature)}\u00B0 \u2014 Cuaca`
+    document.title = visibleWeather && location
+      ? `${location.name} ${Math.round(visibleWeather.current.temperature)}\u00B0 \u2014 Cuaca`
       : 'Cuaca \u2014 Weather Monitoring & Subscription';
-  }, [location, weather]);
+  }, [location, visibleWeather]);
 
   // Aksi tamu yang tertunda (bintang/lonceng sebelum login) dijalankan
   // otomatis setelah pengguna kembali dari halaman login.
@@ -274,7 +283,7 @@ export default function WeatherPage() {
       <div className="weather-main">
         <WeatherHero
           location={location}
-          weather={weather}
+          weather={visibleWeather}
           loading={loading}
           currentFavorite={currentFavorite}
           onRefresh={() => loadWeather(location, true)}
@@ -293,7 +302,7 @@ export default function WeatherPage() {
           <Alert variant="destructive" className="error glass">
             <CircleAlert size={17} strokeWidth={2.1} aria-hidden="true" />
             <AlertDescription>{error}</AlertDescription>
-            {!weather && (
+            {!visibleWeather && (
               <Button
                 type="button"
                 variant="ghost"
@@ -317,7 +326,7 @@ export default function WeatherPage() {
         />
       </div>
       <div className="weather-side">
-        <Forecast weather={weather} loading={loading} />
+        <Forecast weather={visibleWeather} loading={loading || !visibleWeather} />
       </div>
     </div>
   );
