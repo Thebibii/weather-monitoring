@@ -32,7 +32,7 @@ export default function SearchBar({ query, setQuery, results, onSearch, onChoose
                 <MapPin size={17} strokeWidth={2} aria-hidden="true" />
                 <span className="result-text">
                   <strong>{loc.name}</strong>
-                  <small>{[loc.admin1, loc.country].filter(Boolean).join(', ')}</small>
+                  <small>{[loc.admin2, loc.admin1, loc.country].filter(Boolean).join(', ')}</small>
                 </span>
                 <ChevronRight size={17} strokeWidth={2} aria-hidden="true" />
               </Button>

@@ -3,6 +3,7 @@ namespace App\Clients;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
+use Throwable;
 /**
  * Klien tipis untuk Open-Meteo.
  *
@@ -13,36 +14,65 @@ use RuntimeException;
 class OpenMeteoClient
 {
     /**
-     * Cari lokasi berdasarkan nama melalui Geocoding API Open-Meteo.
+     * Cari lokasi berdasarkan nama lewat Geocoding API Open-Meteo.
      *
-     * @return array<int, array{
-     *     id: int|null, name: string, admin1: string|null,
-     *     country: string|null, latitude: float, longitude: float,
-     *     timezone: string|null
-     * }>
+     * Database GeoNames menulis sebagian kota Indonesia tanpa spasi
+     * (misalnya Padangpanjang), sehingga query "Padang Panjang" hanya
+     * menemukan desa bernama sama di Aceh. Karena itu pencarian mencoba
+     * beberapa varian ejaan, menggabungkan hasilnya, lalu mengurutkan
+     * berdasarkan kecocokan nama dan populasi.
+     *
+     * @return array<int, array<string, mixed>>
      *
      * @throws ConnectionException|RuntimeException
      */
     public function searchLocations(string $query): array
     {
-        $response = Http::timeout((int) config('services.open_meteo.timeout', 5))
-            ->retry((int) config('services.open_meteo.retry', 2), 200)
-            ->acceptJson()
-            ->get(config('services.open_meteo.geocoding_url').'/search', [
-                'name' => $query,
-                'count' => 10,
-                'language' => 'id',
-                'format' => 'json',
-            ]);
-        if ($response->failed()) {
-            throw new RuntimeException('Open-Meteo geocoding gagal dengan status '.$response->status());
+        $results = [];
+        $lastError = null;
+
+        foreach ($this->queryVariants($query) as $variant) {
+            try {
+                $response = Http::timeout((int) config('services.open_meteo.timeout', 5))
+                    ->retry((int) config('services.open_meteo.retry', 2), 200)
+                    ->acceptJson()
+                    ->get(config('services.open_meteo.geocoding_url').'/search', [
+                        'name' => $variant,
+                        'count' => 10,
+                        'language' => 'id',
+                        'format' => 'json',
+                    ]);
+
+                if ($response->failed()) {
+                    throw new RuntimeException(
+                        'Open-Meteo geocoding gagal dengan status '.$response->status()
+                    );
+                }
+
+                foreach ((array) $response->json('results', []) as $item) {
+                    if (is_array($item) && isset($item['id'])) {
+                        $results[$item['id']] = $item;
+                    }
+                }
+            } catch (Throwable $e) {
+                $lastError = $e;
+            }
         }
-        $results = $response->json('results', []);
-        return collect(is_array($results) ? $results : [])
+
+        if ($results === [] && $lastError !== null) {
+            throw $lastError;
+        }
+
+        $normalizedQuery = $this->normalizeName($query);
+
+        return collect($results)
+            ->sortByDesc(fn (array $item): int => $this->rank($item, $normalizedQuery))
+            ->take(8)
             ->map(fn (array $item): array => [
                 'id' => $item['id'] ?? null,
                 'name' => $item['name'] ?? '',
                 'admin1' => $item['admin1'] ?? null,
+                'admin2' => $item['admin2'] ?? null,
                 'country' => $item['country'] ?? null,
                 'latitude' => (float) ($item['latitude'] ?? 0),
                 'longitude' => (float) ($item['longitude'] ?? 0),
@@ -52,6 +82,40 @@ class OpenMeteoClient
             ->all();
     }
 
+    /** @return array<int, string> */
+    private function queryVariants(string $query): array
+    {
+        $trimmed = trim(preg_replace('/\s+/', ' ', $query));
+        $withoutPrefix = preg_replace('/^(kota|kabupaten)\s+/i', '', $trimmed);
+        $variants = [
+            $trimmed,
+            str_replace(' ', '', $trimmed),
+            $withoutPrefix,
+            str_replace(' ', '', $withoutPrefix),
+        ];
+
+        return array_values(array_unique(array_filter($variants)));
+    }
+
+    private function normalizeName(string $name): string
+    {
+        $name = preg_replace('/^(kota|kabupaten)\s+/i', '', trim($name));
+
+        return strtolower(preg_replace('/[^a-z0-9]/i', '', $name));
+    }
+
+    private function rank(array $item, string $normalizedQuery): int
+    {
+        $score = (int) ($item['population'] ?? 0);
+        if ($this->normalizeName((string) ($item['name'] ?? '')) === $normalizedQuery) {
+            $score += 10_000_000;
+        }
+        if (str_starts_with((string) ($item['feature_code'] ?? ''), 'PPLA')) {
+            $score += 5_000_000;
+        }
+
+        return $score;
+    }
     /**
      * Ambil cuaca saat ini + prakiraan per jam dan harian.
      *
