@@ -1,4 +1,6 @@
 import { CloudSun, Star, Bell, UserRound } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 const TABS = [
   { id: 'cuaca', label: 'Cuaca', icon: CloudSun },
@@ -7,14 +9,14 @@ const TABS = [
   { id: 'profil', label: 'Profil', icon: UserRound },
 ];
 
-// Tab bar melayang ala iOS: kapsul glass dengan indikator aktif.
 export default function TabBar({ tab, unread, onChange }) {
   return (
     <nav className="tabbar glass" aria-label="Navigasi utama">
       {TABS.map(({ id, label, icon: Icon }) => (
-        <button
+        <Button
           key={id}
           type="button"
+          variant="ghost"
           className={tab === id ? 'active' : ''}
           onClick={() => onChange(id)}
           aria-current={tab === id ? 'page' : undefined}
@@ -27,11 +29,13 @@ export default function TabBar({ tab, unread, onChange }) {
               aria-hidden="true"
             />
             {id === 'notifikasi' && unread > 0 && (
-              <span className="badge" aria-label={`${unread} belum dibaca`}>{unread}</span>
+              <Badge variant="destructive" className="badge" aria-label={`${unread} belum dibaca`}>
+                {unread}
+              </Badge>
             )}
           </span>
           <span>{label}</span>
-        </button>
+        </Button>
       ))}
     </nav>
   );

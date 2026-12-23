@@ -1,8 +1,11 @@
 import { Star, Bell, BellOff, ChevronRight, Lock } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 export default function FavoritesTab({ user, favorites, onChoose }) {
   return (
-    <section className="card glass">
+    <Card className="glass-card glass">
       <h2>Lokasi favorit</h2>
       {!user && (
         <p className="empty">
@@ -19,8 +22,9 @@ export default function FavoritesTab({ user, favorites, onChoose }) {
       <ul className="list">
         {favorites.map((fav) => (
           <li key={fav.id}>
-            <button
+            <Button
               type="button"
+              variant="ghost"
               className="list-row"
               onClick={() => onChoose({ ...fav, id: fav.location_id })}
             >
@@ -31,17 +35,17 @@ export default function FavoritesTab({ user, favorites, onChoose }) {
                 <strong>{fav.name}</strong>
                 <small>{[fav.admin1, fav.country].filter(Boolean).join(', ')}</small>
               </span>
-              <span className={`status-pill ${fav.subscribed ? 'on' : ''}`}>
+              <Badge variant={fav.subscribed ? 'default' : 'secondary'} className={`status-pill ${fav.subscribed ? 'on' : ''}`}>
                 {fav.subscribed
                   ? <Bell size={13} strokeWidth={2.2} aria-hidden="true" />
                   : <BellOff size={13} strokeWidth={2.2} aria-hidden="true" />}
                 {fav.subscribed ? 'Aktif' : 'Mati'}
-              </span>
+              </Badge>
               <ChevronRight size={17} strokeWidth={2} aria-hidden="true" />
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

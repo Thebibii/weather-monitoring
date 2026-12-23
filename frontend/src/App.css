@@ -3,8 +3,7 @@
    lembut. Latar langit berubah mengikuti kondisi cuaca. */
 :root {
   color-scheme: dark;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-    Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --glass-bg: linear-gradient(135deg, rgba(255,255,255,.26), rgba(255,255,255,.08) 45%, rgba(255,255,255,.14));
   --glass-border: rgba(255,255,255,.38);
   --glass-shadow:
@@ -221,12 +220,12 @@ button {
 .result-text strong { font-size: 16px; font-weight: 620; }
 .result-text small { color: var(--text-dim); font-size: 13.5px; }
 
-.card {
+.glass-card {
   border-radius: 28px;
   padding: 20px;
   margin-top: 16px;
 }
-.card h2 {
+.glass-card h2 {
   margin: 0 0 16px;
   font-size: 13px;
   font-weight: 700;
@@ -515,4 +514,67 @@ button:focus-visible, input:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+/* Penyesuaian penerapan shadcn: hanya lewat className dan tema,
+   file di src/components/ui tidak diubah. */
+.glass-card {
+  color: #fff;
+  gap: 0;
+  box-shadow: var(--glass-shadow);
+}
+.metric { color: #fff; gap: 0; box-shadow: var(--glass-shadow); }
+.search .search-input {
+  height: auto;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  font-size: 16.5px;
+  padding: 0;
+}
+.search .search-input:focus-visible { outline: none; box-shadow: none; }
+.results .result-row, .list .list-row {
+  height: auto;
+  justify-content: flex-start;
+  color: #fff;
+  font-size: 16px;
+  white-space: normal;
+}
+.results .result-row:hover, .list .list-row:hover {
+  background: rgba(255,255,255,.16);
+  color: #fff;
+}
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label { color: rgba(255,255,255,.88); font-weight: 650; }
+.auth .glass-input {
+  height: 52px;
+  border-radius: 16px;
+  border-color: rgba(255,255,255,.42);
+  background: rgba(255,255,255,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  color: #fff;
+  padding: 13px 16px;
+  font-size: 16px;
+}
+.auth .glass-input::placeholder { color: rgba(255,255,255,.72); }
+.auth-separator { background: rgba(255,255,255,.28); margin: 4px 0 24px; }
+.avatar { width: 56px; height: 56px; }
+.avatar-fallback {
+  background: linear-gradient(145deg, rgba(255,255,255,.5), rgba(255,255,255,.16));
+  border: 1px solid rgba(255,255,255,.55);
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+}
+.notice, .error { color: #fff; border-color: rgba(255,255,255,.38); }
+.notice [data-slot="alert-description"],
+.error [data-slot="alert-description"] { color: #fff; font-weight: 550; }
+.tabbar button { height: auto; }
+.badge { padding: 0 5px; }
+.skeleton-temp, .skeleton-line, .skeleton-title, .skeleton-block {
+  background: linear-gradient(100deg, rgba(255,255,255,.16) 40%, rgba(255,255,255,.38) 50%, rgba(255,255,255,.16) 60%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
 }

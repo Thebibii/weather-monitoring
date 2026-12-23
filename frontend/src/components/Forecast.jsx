@@ -1,14 +1,16 @@
 import { Droplets, Wind, Thermometer, Clock3, Umbrella } from 'lucide-react';
 import { DEGREE, formatHour, formatTime } from '../lib/format';
 import { ConditionIcon } from './icons';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Forecast({ weather, loading }) {
   if (!weather) {
     return loading ? (
-      <section className="card glass" aria-hidden="true">
-        <div className="skeleton skeleton-title" />
-        <div className="skeleton skeleton-block" />
-      </section>
+      <Card className="glass-card glass" aria-hidden="true">
+        <Skeleton className="skeleton-title" />
+        <Skeleton className="skeleton-block" />
+      </Card>
     ) : null;
   }
   const hourly = weather.forecast?.hourly;
@@ -47,17 +49,17 @@ export default function Forecast({ weather, loading }) {
     <>
       <section className="metrics">
         {metrics.map(({ icon: Icon, label, value }) => (
-          <div key={label} className="metric glass">
+          <Card key={label} className="metric glass">
             <span className="metric-label">
               <Icon size={14} strokeWidth={2.1} aria-hidden="true" />
               {label}
             </span>
             <strong>{value}</strong>
-          </div>
+          </Card>
         ))}
       </section>
 
-      <section className="card glass">
+      <Card className="glass-card glass">
         <h2>Prakiraan per jam</h2>
         <div className="hourly">
           {hourlyItems.map((item, index) => (
@@ -72,9 +74,9 @@ export default function Forecast({ weather, loading }) {
             </div>
           ))}
         </div>
-      </section>
+      </Card>
 
-      <section className="card glass">
+      <Card className="glass-card glass">
         <h2>7 hari ke depan</h2>
         <ul className="daily">
           {dailyItems.map((item, index) => {
@@ -100,7 +102,7 @@ export default function Forecast({ weather, loading }) {
             );
           })}
         </ul>
-      </section>
+      </Card>
     </>
   );
 }

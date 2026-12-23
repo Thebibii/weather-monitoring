@@ -14,6 +14,7 @@ import ProfileTab from './components/ProfileTab';
 import TabBar from './components/TabBar';
 import { skyTheme } from './components/icons';
 import { CircleAlert, CircleCheck } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import './App.css';
 
 // Lokasi awal: Padang. Pengunjung langsung melihat cuaca tanpa login.
@@ -206,8 +207,8 @@ export default function App() {
         onToggleFavorite={toggleFavorite}
         onToggleSubscription={toggleSubscription}
       />
-      {notice && <p className="notice glass" role="status"><CircleCheck size={17} strokeWidth={2.1} aria-hidden="true" />{notice}</p>}
-      {error && <p className="error glass" role="alert"><CircleAlert size={17} strokeWidth={2.1} aria-hidden="true" />{error}</p>}
+      {notice && <Alert className="notice glass"><CircleCheck size={17} strokeWidth={2.1} aria-hidden="true" /><AlertDescription>{notice}</AlertDescription></Alert>}
+      {error && <Alert variant="destructive" className="error glass"><CircleAlert size={17} strokeWidth={2.1} aria-hidden="true" /><AlertDescription>{error}</AlertDescription></Alert>}
       {tab === 'cuaca' && (
         <main>
           <SearchBar

@@ -1,9 +1,11 @@
 import { Bell, BellOff, Check, Lock } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { formatTime } from '../lib/format';
 
 export default function NotificationsTab({ user, notifications, onMarkRead }) {
   return (
-    <section className="card glass">
+    <Card className="glass-card glass">
       <h2>Notifikasi cuaca</h2>
       {!user && (
         <p className="empty">
@@ -29,18 +31,20 @@ export default function NotificationsTab({ user, notifications, onMarkRead }) {
               <small className="notification-time">{formatTime(item.created_at)}</small>
             </span>
             {!item.is_read && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 className="icon-button"
                 onClick={() => onMarkRead(item.id)}
                 aria-label="Tandai sudah dibaca"
               >
                 <Check size={17} strokeWidth={2.4} aria-hidden="true" />
-              </button>
+              </Button>
             )}
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

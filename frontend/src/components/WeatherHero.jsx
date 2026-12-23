@@ -1,6 +1,8 @@
 import { RefreshCw, Star, Bell, BellRing, MapPin } from 'lucide-react';
 import { DEGREE, formatTime } from '../lib/format';
 import { ConditionIcon } from './icons';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // Hero ala aplikasi Cuaca iOS: nama kota, suhu raksasa tipis, kondisi,
 // lalu aksi glass. Ikon semuanya SVG.
@@ -39,17 +41,18 @@ export default function WeatherHero({
         </>
       ) : (
         <div className="hero-skeleton" aria-hidden="true">
-          <div className="skeleton skeleton-temp" />
-          <div className="skeleton skeleton-line" />
+          <Skeleton className="skeleton-temp" />
+          <Skeleton className="skeleton-line" />
         </div>
       )}
       <div className="actions">
-        <button type="button" className="glass-button" onClick={onRefresh} disabled={loading}>
+        <Button type="button" variant="ghost" className="glass-button" onClick={onRefresh} disabled={loading}>
           <RefreshCw size={16} strokeWidth={2.1} className={loading ? 'spin' : ''} aria-hidden="true" />
           {loading ? 'Memuat' : 'Perbarui'}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="ghost"
           className={`glass-button ${currentFavorite ? 'is-active' : ''}`}
           onClick={onToggleFavorite}
           aria-pressed={Boolean(currentFavorite)}
@@ -61,9 +64,10 @@ export default function WeatherHero({
             aria-hidden="true"
           />
           Favorit
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="ghost"
           className={`glass-button ${currentFavorite?.subscribed ? 'is-active' : ''}`}
           onClick={onToggleSubscription}
           aria-pressed={Boolean(currentFavorite?.subscribed)}
@@ -72,7 +76,7 @@ export default function WeatherHero({
             ? <BellRing size={16} strokeWidth={2.1} aria-hidden="true" />
             : <Bell size={16} strokeWidth={2.1} aria-hidden="true" />}
           Notifikasi
-        </button>
+        </Button>
       </div>
     </header>
   );
