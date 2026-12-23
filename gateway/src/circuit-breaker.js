@@ -38,6 +38,15 @@ class CircuitBreaker {
       this.openedAt = Date.now();
     }
   }
+  snapshot() {
+    return {
+      name: this.name,
+      state: this.state,
+      failures: this.failures,
+      failure_threshold: this.failureThreshold,
+      reset_timeout_ms: this.resetTimeoutMs,
+    };
+  }
 }
 
 module.exports = { CircuitBreaker };

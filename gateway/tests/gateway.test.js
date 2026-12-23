@@ -81,3 +81,23 @@ test('token tidak valid ditolak 401', async () => {
     .set('Authorization', 'Bearer token-ngawur')
     .expect(401);
 });
+
+test('respons membawa X-Request-Id dan meneruskannya ke downstream', async () => {
+  const app = loadApp();
+  const res = await request(app)
+    .get('/api/locations/search?q=Padang')
+    .set('X-Request-Id', 'test-request-123')
+    .expect(200);
+  assert.equal(res.headers['x-request-id'], 'test-request-123');
+});
+
+test('metrics butuh login dan berformat Prometheus', async () => {
+  const app = loadApp();
+  await request(app).get('/metrics').expect(401);
+  const token = jwt.sign({ sub: 1, email: 'demo@example.com' }, 'test-secret');
+  const res = await request(app)
+    .get('/metrics')
+    .set('Authorization', `Bearer ${token}`)
+    .expect(200);
+  assert.match(res.text, /gateway_requests_total/);
+});
