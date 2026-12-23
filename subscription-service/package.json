@@ -1,0 +1,23 @@
+{
+  "name": "subscription-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Subscription Service: autentikasi, lokasi favorit, langganan, dan notifikasi cuaca",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/migrate.js",
+    "test": "node --test tests/subscription.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4"
+  }
+}
