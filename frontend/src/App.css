@@ -1091,3 +1091,9 @@ button:focus-visible, input:focus-visible {
   background: linear-gradient(180deg, rgba(255,255,255,.36), rgba(255,255,255,.16));
   color: #fff;
 }
+/* Nama hari prakiraan harian ditulis penuh, kolomnya dilebarkan. */
+.daily li { grid-template-columns: 92px 24px 48px 32px 1fr 32px; }
+.daily-day { white-space: nowrap; }
+@media (max-width: 430px) {
+  .daily li { grid-template-columns: 82px 20px 42px 28px 1fr 28px; }
+}

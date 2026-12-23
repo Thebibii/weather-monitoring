@@ -132,7 +132,7 @@ export default function Forecast({ weather, loading }) {
                 <span className="daily-day">
                   {index === 0
                     ? 'Hari ini'
-                    : date.toLocaleDateString('id-ID', { weekday: 'short' })}
+                    : date.toLocaleDateString('id-ID', { weekday: 'long' })}
                   <small>{date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</small>
                 </span>
                 <span className="daily-icon">
