@@ -98,3 +98,26 @@ test('notifikasi bisa dibaca dan ditandai sudah dibaca', async () => {
     .set('Authorization', `Bearer ${token}`)
     .expect(200);
 });
+
+test('event weather.updated membuat notifikasi dan idempoten', async () => {
+  const { processWeatherEvent } = require('../src/consumer');
+  const fields = {
+    event_id: 'event-test-1',
+    location_key: 'om:1633419',
+    name: 'Kota Padang',
+    temperature: '28.3',
+    humidity: '81',
+    condition: 'Gerimis',
+  };
+  const first = await processWeatherEvent(fields);
+  const second = await processWeatherEvent(fields);
+  assert.equal(first, 1);
+  assert.equal(second, 0);
+
+  const list = await request(app)
+    .get('/notifications')
+    .set('Authorization', `Bearer ${token}`)
+    .expect(200);
+  const titles = list.body.data.map((n) => n.title);
+  assert.ok(titles.includes('Cuaca Kota Padang diperbarui'));
+});

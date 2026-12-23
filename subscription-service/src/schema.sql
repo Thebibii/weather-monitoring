@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS notifications (
   favorite_id INTEGER REFERENCES favorite_locations(id) ON DELETE SET NULL,
   -- event_id unik membuat pemrosesan event idempoten: event yang sama
   -- tidak akan membuat notifikasi dobel.
-  event_id VARCHAR(128) UNIQUE,
+  event_id VARCHAR(128),
   title VARCHAR(255) NOT NULL,
   message TEXT NOT NULL,
   payload JSONB,
@@ -49,3 +49,5 @@ CREATE TABLE IF NOT EXISTS notifications (
 );
 CREATE INDEX IF NOT EXISTS notifications_user_created_idx
   ON notifications (user_id, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS notifications_event_user_unique
+  ON notifications (event_id, user_id);

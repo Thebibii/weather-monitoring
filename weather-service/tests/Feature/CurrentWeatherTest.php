@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\WeatherSnapshot;
+use App\Services\WeatherEventPublisher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -10,6 +11,18 @@ use Tests\TestCase;
 class CurrentWeatherTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->app->instance(WeatherEventPublisher::class, new class extends WeatherEventPublisher
+        {
+            public function publish(WeatherSnapshot $snapshot): bool
+            {
+                return true;
+            }
+        });
+    }
 
     private function fakeForecast(): void
     {

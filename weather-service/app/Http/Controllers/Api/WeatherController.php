@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\WeatherSnapshot;
 use App\Services\OpenMeteoClient;
+use App\Services\WeatherEventPublisher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -20,7 +21,7 @@ class WeatherController extends Controller
      * disimpan. Jika Open-Meteo gagal tetapi snapshot lama ada, data
      * terakhir tetap dikembalikan dengan penanda stale.
      */
-    public function current(Request $request, OpenMeteoClient $client): JsonResponse
+    public function current(Request $request, OpenMeteoClient $client, WeatherEventPublisher $publisher): JsonResponse
     {
         $validated = $request->validate([
             'latitude' => ['required', 'numeric', 'between:-90,90'],
@@ -91,8 +92,10 @@ class WeatherController extends Controller
             ]
         );
 
-        // Tahap event async nanti: di titik inilah event weather.updated
-        // di-append ke Redis Streams setelah data baru tersimpan.
+        // Data baru tersimpan: terbitkan event async weather.updated.
+        // Subscription Service mengonsumsinya untuk membuat notifikasi
+        // bagi pengguna yang berlangganan lokasi ini.
+        $publisher->publish($snapshot);
 
         return response()->json(['data' => $this->present($snapshot, 'live', false)]);
     }
