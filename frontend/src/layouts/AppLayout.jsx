@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import Sidebar from '../components/Sidebar';
+import TopBar from '../components/TopBar';
 import TabBar from '../components/TabBar';
 
-// Layout shell: sidebar di desktop, tab bar di mobile, tema langit
-// diteruskan dari halaman cuaca lewat outlet context.
+// Layout shell: top bar glass di semua ukuran, tab bar bawah khusus
+// mobile, tema langit diteruskan dari halaman cuaca.
 export default function AppLayout() {
   const [theme, setTheme] = useState('theme-cloudy');
   return (
     <div className={`app ${theme}`}>
-      <Sidebar />
+      <TopBar />
       <main className="content">
         <Outlet context={{ setTheme }} />
       </main>
