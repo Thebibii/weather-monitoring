@@ -39,6 +39,19 @@ export function AuthProvider({ children }) {
     refreshUnread();
   }, [refreshUnread]);
 
+  useEffect(() => {
+    if (!user) return undefined;
+    const timer = setInterval(refreshUnread, 15000);
+    const onFocus = () => refreshUnread();
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onFocus);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onFocus);
+    };
+  }, [user, refreshUnread]);
+
   const login = useCallback(async (payload) => {
     const body = await authApi.login(payload);
     tokenStore.set(body.data.token);
@@ -74,7 +87,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={{
-      user, unread, ready, login, register, logout, updateProfile, changePassword, refreshUnread,
+      user, unread, setUnread, ready, login, register, logout, updateProfile, changePassword, refreshUnread,
     }}
     >
       {children}

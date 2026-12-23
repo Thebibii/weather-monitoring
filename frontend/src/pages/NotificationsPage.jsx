@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatTime } from '../lib/format';
 
 export default function NotificationsPage() {
-  const { user, ready, refreshUnread } = useAuth();
+  const { user, ready, refreshUnread, setUnread } = useAuth();
   const [items, setItems] = useState([]);
   const [meta, setMeta] = useState({ unread: 0, total: 0 });
   const [error, setError] = useState('');
@@ -20,10 +20,11 @@ export default function NotificationsPage() {
       const body = await notificationsApi.list();
       setItems(body.data);
       setMeta(body.meta);
+      setUnread(body.meta.unread);
     } catch (err) {
       setError(err.message);
     }
-  }, [user]);
+  }, [user, setUnread]);
 
   useEffect(() => { if (ready) load(); }, [ready, load]);
 
