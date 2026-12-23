@@ -1,7 +1,16 @@
+import { Droplets, Wind, Thermometer, Clock3, Umbrella } from 'lucide-react';
 import { DEGREE, formatHour, formatTime } from '../lib/format';
+import { ConditionIcon } from './icons';
 
-export default function Forecast({ weather }) {
-  if (!weather) return null;
+export default function Forecast({ weather, loading }) {
+  if (!weather) {
+    return loading ? (
+      <section className="card glass" aria-hidden="true">
+        <div className="skeleton skeleton-title" />
+        <div className="skeleton skeleton-block" />
+      </section>
+    ) : null;
+  }
   const hourly = weather.forecast?.hourly;
   const hourlyItems = hourly?.time
     ? hourly.time.slice(0, 24).map((time, i) => ({
@@ -19,40 +28,77 @@ export default function Forecast({ weather }) {
       rain: daily.precipitation_probability_max?.[i],
     }))
     : [];
+  const weekMin = Math.min(...dailyItems.map((d) => d.min));
+  const weekMax = Math.max(...dailyItems.map((d) => d.max));
+  const span = Math.max(weekMax - weekMin, 1);
+
+  const metrics = [
+    { icon: Droplets, label: 'Kelembapan', value: `${weather.current.humidity}%` },
+    { icon: Wind, label: 'Angin', value: `${weather.current.wind_speed} km/j` },
+    {
+      icon: Thermometer,
+      label: 'Terasa seperti',
+      value: `${Math.round(weather.current.apparent_temperature)}${DEGREE}C`,
+    },
+    { icon: Clock3, label: 'Diamati', value: formatTime(weather.current.observed_at) },
+  ];
 
   return (
     <>
-      <section className="card">
-        <h2>Detail saat ini</h2>
-        <div className="metrics">
-          <div><span>Kelembapan</span><strong>{weather.current.humidity}%</strong></div>
-          <div><span>Angin</span><strong>{weather.current.wind_speed} km/j</strong></div>
-          <div><span>Terasa seperti</span><strong>{Math.round(weather.current.apparent_temperature)}{DEGREE}C</strong></div>
-          <div><span>Diamati</span><strong>{formatTime(weather.current.observed_at)}</strong></div>
-        </div>
+      <section className="metrics">
+        {metrics.map(({ icon: Icon, label, value }) => (
+          <div key={label} className="metric glass">
+            <span className="metric-label">
+              <Icon size={14} strokeWidth={2.1} aria-hidden="true" />
+              {label}
+            </span>
+            <strong>{value}</strong>
+          </div>
+        ))}
       </section>
-      <section className="card">
+
+      <section className="card glass">
         <h2>Prakiraan per jam</h2>
         <div className="hourly">
-          {hourlyItems.map((item) => (
-            <div key={item.time} className="hour">
-              <span>{formatHour(item.time)}</span>
+          {hourlyItems.map((item, index) => (
+            <div key={item.time} className={`hour ${index === 0 ? 'is-now' : ''}`}>
+              <span>{index === 0 ? 'Kini' : formatHour(item.time)}</span>
+              <ConditionIcon condition={weather.current.condition} size={20} />
               <strong>{Math.round(item.temperature)}{DEGREE}</strong>
-              <small>{item.rain ?? 0}% hujan</small>
+              <small>
+                <Umbrella size={11} strokeWidth={2.2} aria-hidden="true" />
+                {item.rain ?? 0}%
+              </small>
             </div>
           ))}
         </div>
       </section>
-      <section className="card">
+
+      <section className="card glass">
         <h2>7 hari ke depan</h2>
         <ul className="daily">
-          {dailyItems.map((item) => (
-            <li key={item.time}>
-              <span>{new Date(item.time).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })}</span>
-              <span>{item.rain ?? 0}% hujan</span>
-              <strong>{Math.round(item.min)}{DEGREE} â€“ {Math.round(item.max)}{DEGREE}</strong>
-            </li>
-          ))}
+          {dailyItems.map((item, index) => {
+            const left = ((item.min - weekMin) / span) * 100;
+            const width = Math.max(((item.max - item.min) / span) * 100, 8);
+            return (
+              <li key={item.time}>
+                <span className="daily-day">
+                  {index === 0
+                    ? 'Hari ini'
+                    : new Date(item.time).toLocaleDateString('id-ID', { weekday: 'short' })}
+                </span>
+                <span className="daily-rain">
+                  <Umbrella size={12} strokeWidth={2.2} aria-hidden="true" />
+                  {item.rain ?? 0}%
+                </span>
+                <span className="daily-min">{Math.round(item.min)}{DEGREE}</span>
+                <span className="range" aria-hidden="true">
+                  <span className="range-fill" style={{ left: `${left}%`, width: `${width}%` }} />
+                </span>
+                <span className="daily-max">{Math.round(item.max)}{DEGREE}</span>
+              </li>
+            );
+          })}
         </ul>
       </section>
     </>

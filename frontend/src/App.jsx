@@ -12,6 +12,8 @@ import FavoritesTab from './components/FavoritesTab';
 import NotificationsTab from './components/NotificationsTab';
 import ProfileTab from './components/ProfileTab';
 import TabBar from './components/TabBar';
+import { skyTheme } from './components/icons';
+import { CircleAlert, CircleCheck } from 'lucide-react';
 import './App.css';
 
 // Lokasi awal: Padang. Pengunjung langsung melihat cuaca tanpa login.
@@ -194,7 +196,7 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className={`app ${skyTheme(weather)}`}>
       <WeatherHero
         location={location}
         weather={weather}
@@ -204,8 +206,8 @@ export default function App() {
         onToggleFavorite={toggleFavorite}
         onToggleSubscription={toggleSubscription}
       />
-      {notice && <p className="notice" role="status">{notice}</p>}
-      {error && <p className="error" role="alert">{error}</p>}
+      {notice && <p className="notice glass" role="status"><CircleCheck size={17} strokeWidth={2.1} aria-hidden="true" />{notice}</p>}
+      {error && <p className="error glass" role="alert"><CircleAlert size={17} strokeWidth={2.1} aria-hidden="true" />{error}</p>}
       {tab === 'cuaca' && (
         <main>
           <SearchBar
@@ -215,7 +217,7 @@ export default function App() {
             onSearch={handleSearch}
             onChoose={chooseLocation}
           />
-          <Forecast weather={weather} />
+          <Forecast weather={weather} loading={loading} />
         </main>
       )}
       {tab === 'favorit' && (

@@ -1,19 +1,43 @@
+import { Star, Bell, BellOff, ChevronRight, Lock } from 'lucide-react';
+
 export default function FavoritesTab({ user, favorites, onChoose }) {
   return (
-    <section className="card">
+    <section className="card glass">
       <h2>Lokasi favorit</h2>
-      {!user && <p>Login untuk melihat dan mengelola lokasi favorit.</p>}
-      {user && favorites.length === 0 && <p>Belum ada favorit. Simpan lokasi dari tab Cuaca.</p>}
+      {!user && (
+        <p className="empty">
+          <Lock size={18} strokeWidth={2} aria-hidden="true" />
+          Login untuk melihat dan mengelola lokasi favorit.
+        </p>
+      )}
+      {user && favorites.length === 0 && (
+        <p className="empty">
+          <Star size={18} strokeWidth={2} aria-hidden="true" />
+          Belum ada favorit. Simpan lokasi dari tab Cuaca.
+        </p>
+      )}
       <ul className="list">
         {favorites.map((fav) => (
           <li key={fav.id}>
             <button
               type="button"
+              className="list-row"
               onClick={() => onChoose({ ...fav, id: fav.location_id })}
             >
-              <strong>{fav.name}</strong>
-              <span>{[fav.admin1, fav.country].filter(Boolean).join(', ')}</span>
-              <span>{fav.subscribed ? '\uD83D\uDD14 Notifikasi aktif' : '\uD83D\uDD15 Notifikasi mati'}</span>
+              <span className="list-icon">
+                <Star size={17} strokeWidth={2} fill="currentColor" aria-hidden="true" />
+              </span>
+              <span className="result-text">
+                <strong>{fav.name}</strong>
+                <small>{[fav.admin1, fav.country].filter(Boolean).join(', ')}</small>
+              </span>
+              <span className={`status-pill ${fav.subscribed ? 'on' : ''}`}>
+                {fav.subscribed
+                  ? <Bell size={13} strokeWidth={2.2} aria-hidden="true" />
+                  : <BellOff size={13} strokeWidth={2.2} aria-hidden="true" />}
+                {fav.subscribed ? 'Aktif' : 'Mati'}
+              </span>
+              <ChevronRight size={17} strokeWidth={2} aria-hidden="true" />
             </button>
           </li>
         ))}
