@@ -84,7 +84,7 @@ test('notifikasi bisa dibaca dan ditandai sudah dibaca', async () => {
   const inserted = await pool.query(
     `INSERT INTO notifications (user_id, favorite_id, event_id, title, message)
      VALUES ($1,$2,$3,$4,$5) RETURNING id`,
-    [user.rows[0].id, favoriteId, 'test-event-1', 'Cuaca Kota Padang diperbarui', '28,3Â°C, Gerimis']
+    [user.rows[0].id, favoriteId, 'test-event-1', 'Cuaca Kota Padang diperbarui', '28,3°C, Gerimis']
   );
 
   const list = await request(app)
