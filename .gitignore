@@ -1,0 +1,22 @@
+﻿# Dependencies
+node_modules/
+vendor/
+# Environment & secrets
+.env
+.env.*
+!.env.example
+# Build output
+dist/
+build/
+public/build/
+# Logs & runtime
+*.log
+storage/logs/*
+bootstrap/cache/*
+!storage/logs/.gitkeep
+!bootstrap/cache/.gitkeep
+# Editor & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
