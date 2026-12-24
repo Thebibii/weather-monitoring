@@ -207,8 +207,8 @@ snapshot cuaca, dan event tetap ada setelah `docker compose down` lalu
 dipakai untuk pengujian dari kondisi bersih.
 
 Frontend memakai base API relatif `/api`; Vite Preview di container
-frontend mem-proxy permintaan tersebut ke API Gateway. Pola penyajiannya
-mengikuti project microservice sebelumnya: React di-build lalu dijalankan
+frontend mem-proxy permintaan tersebut ke API Gateway. Frontend React
+di-build lalu dijalankan
 dengan `vite preview`, sedangkan Weather Service Laravel memakai PHP 8.2
 dan `php artisan serve`. Browser tetap hanya berbicara ke API Gateway untuk
 seluruh akses service. Migrasi database berjalan otomatis saat container

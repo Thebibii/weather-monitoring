@@ -88,7 +88,7 @@ dapat dijangkau lewat network internal Compose.
 - Setelah data baru tersimpan, service meng-append event `weather.updated`
   ke Redis Streams. Kegagalan publish dicatat di log dan tidak menggagalkan
   respons cuaca.
-- Layering mengikuti pola project microservice sebelumnya: client eksternal,
+- Layering service: client eksternal,
   service, form request, exception domain, dan middleware request-id.
 
 ### Subscription Service (Express + PostgreSQL)
@@ -177,11 +177,11 @@ redis), healthcheck per service, `depends_on: condition: service_healthy`,
 dan named volume untuk MySQL, PostgreSQL, Redis, dan storage Laravel.
 Migrasi database berjalan otomatis saat container service start.
 
-Pola penyajian mengikuti project microservice sebelumnya: frontend React
+Penyajian di Docker: frontend React
 di-build lalu dijalankan dengan `vite preview` yang mem-proxy `/api` ke
 Gateway, dan Weather Service Laravel memakai PHP 8.2 (sesuai PHP
 pengembangan) dengan `php artisan serve`. Tidak ada Nginx atau Apache
-karena tidak diwajibkan soal dan tidak dipakai pola sebelumnya; browser
+karena tidak diwajibkan soal; browser
 tetap hanya berbicara ke API Gateway.
 
 ## Keputusan teknis dan trade-off
@@ -194,4 +194,4 @@ tetap hanya berbicara ke API Gateway.
 | Snapshot cuaca 15 menit | Cuaca tidak berubah tiap detik; menghemat panggilan API eksternal dan menjadi fallback saat API gagal | Data dapat tertinggal sampai 15 menit tanpa refresh manual |
 | Geocoding hybrid Open-Meteo + Nominatim | Nama kota/kabupaten Indonesia ditemukan dengan wilayah yang benar | Dua sumber eksternal yang harus dinormalisasi dan dideduplikasi |
 | Agregasi favorit di Gateway | Satu permintaan frontend untuk daftar favorit beserta cuacanya, degradasi per kota | Jalur agregasi tidak melewati circuit breaker proxy |
-| Vite Preview dan `php artisan serve` di Docker | Mengikuti pola project sebelumnya dan mudah dijelaskan | Bukan web server production kelas Nginx/Apache |
+| Vite Preview dan `php artisan serve` di Docker | Sederhana dan mudah dijelaskan | Bukan web server production kelas Nginx/Apache |

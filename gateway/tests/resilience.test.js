@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { CircuitBreaker } = require('../src/circuit-breaker');
 
-// Pola uji mengikuti scenarios pada project microservice lama: kegagalan
+// Skenario uji circuit breaker: kegagalan
 // beruntun membuka sirkuit, masa tunggu memberi satu probe half-open,
 // sukses menutup sirkuit, dan kegagalan probe membukanya lagi.
 

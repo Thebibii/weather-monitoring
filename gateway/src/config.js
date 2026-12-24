@@ -5,7 +5,7 @@ function number(name, fallback) {
   return Number.isFinite(value) && value > 0 ? value : fallback;
 }
 
-// Konfigurasi terpusat gateway, mengikuti pola gateway microservice lama:
+// Konfigurasi terpusat gateway:
 // alamat upstream, timeout, retry, circuit breaker, dan CORS dalam satu tempat.
 module.exports = {
   port: number('PORT', 8080),

@@ -100,8 +100,7 @@ asli tidak diubah.
   awalnya hijau saat MySQL masih inisialisasi sehingga migrasi Weather
   Service menabrak koneksi yang belum siap. Healthcheck diganti query TCP
   nyata, dan Compose menunggu MySQL `healthy` sebelum Weather Service
-  start menjalankan migrasi lalu server, mengikuti pola service Laravel
-  project microservice sebelumnya.
+  start menjalankan migrasi lalu server.
 
 ## Simulasi kegagalan
 

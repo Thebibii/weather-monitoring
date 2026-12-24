@@ -1,5 +1,5 @@
 # Resep image frontend: React + Vite di-build menjadi file statis, lalu
-# disajikan vite preview seperti ecommerce-ui pada project microservice lama.
+# disajikan dengan vite preview.
 FROM node:22-alpine
 WORKDIR /app
 

@@ -1,5 +1,4 @@
-// Penyimpanan token terpisah dari lapisan API, pola yang sama dengan
-// ecommerce-ui di microservice lama.
+// Penyimpanan token terpisah dari lapisan API.
 const KEY = 'token';
 
 export const tokenStore = {

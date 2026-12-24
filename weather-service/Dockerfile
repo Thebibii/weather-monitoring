@@ -1,5 +1,5 @@
-# Resep image Weather Service: Laravel dijalankan php artisan serve seperti
-# service Laravel pada project microservice lama. Versi PHP mengikuti PHP
+# Resep image Weather Service: Laravel dijalankan dengan php artisan serve.
+# Versi PHP mengikuti PHP
 # Laragon yang dipakai saat ini, yaitu PHP 8.2.
 FROM composer:2 AS vendor
 WORKDIR /app
@@ -24,6 +24,6 @@ RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framewor
 EXPOSE 8000
 
 # Jalankan migration terlebih dahulu, kemudian nyalakan Laravel
-# development server, mengikuti pola service Laravel project lama.
+# development server.
 # Compose menunggu MySQL healthy sebelum container ini start.
 CMD ["sh", "-c", "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000 --no-reload"]
