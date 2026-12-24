@@ -99,7 +99,9 @@ asli tidak diubah.
 - Kegagalan pertama yang ditemukan dan diperbaiki: healthcheck MySQL
   awalnya hijau saat MySQL masih inisialisasi sehingga migrasi Weather
   Service menabrak koneksi yang belum siap. Healthcheck diganti query TCP
-  nyata dan entrypoint diberi retry migrasi.
+  nyata, dan Compose menunggu MySQL `healthy` sebelum Weather Service
+  start menjalankan migrasi lalu server, mengikuti pola service Laravel
+  project microservice sebelumnya.
 
 ## Simulasi kegagalan
 

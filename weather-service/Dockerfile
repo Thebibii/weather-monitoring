@@ -20,9 +20,10 @@ RUN apt-get update \
 WORKDIR /app
 COPY . .
 COPY --from=vendor /app/vendor ./vendor
-COPY docker-entrypoint.sh /usr/local/bin/weather-entrypoint
-RUN chmod +x /usr/local/bin/weather-entrypoint \
-    && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 EXPOSE 8000
-ENTRYPOINT ["weather-entrypoint"]
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000", "--no-reload"]
+
+# Jalankan migration terlebih dahulu, kemudian nyalakan Laravel
+# development server, mengikuti pola service Laravel project lama.
+# Compose menunggu MySQL healthy sebelum container ini start.
+CMD ["sh", "-c", "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000 --no-reload"]
