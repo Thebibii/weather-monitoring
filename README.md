@@ -67,7 +67,9 @@ dan event tetap ada setelah `docker compose down` lalu `up` lagi. Perintah
 `docker compose down -v` menghapus volume dan hanya dipakai untuk pengujian
 dari kondisi bersih.
 
-Frontend production memakai base API relatif `/api`; Nginx di container
-frontend mem-proxy permintaan tersebut ke API Gateway. Dengan begitu browser
-tidak perlu mengenal nama container dan frontend tetap hanya berbicara ke
-Gateway.
+Frontend memakai base API relatif `/api`; Vite Preview di container frontend
+mem-proxy permintaan tersebut ke API Gateway. Pola penyajiannya mengikuti
+project microservice sebelumnya: React di-build lalu dijalankan dengan
+`vite preview`, sedangkan Weather Service Laravel memakai PHP 8.2 dan
+`php artisan serve`. Browser tetap hanya berbicara ke API Gateway untuk
+seluruh akses service.

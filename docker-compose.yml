@@ -6,8 +6,10 @@ services:
       context: ./frontend
       args:
         VITE_API_BASE_URL: /api
+    environment:
+      VITE_GATEWAY_PROXY_TARGET: http://gateway:8080
     ports:
-      - "${FRONTEND_PORT:-5173}:80"
+      - "${FRONTEND_PORT:-5173}:5173"
     depends_on:
       gateway:
         condition: service_healthy
@@ -18,7 +20,7 @@ services:
       context: ./gateway
     environment:
       PORT: 8080
-      WEATHER_SERVICE_URL: http://weather-service
+      WEATHER_SERVICE_URL: http://weather-service:8000
       SUBSCRIPTION_SERVICE_URL: http://subscription-service:3001
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://127.0.0.1:5173,http://localhost:5173}
@@ -50,7 +52,7 @@ services:
       APP_ENV: ${APP_ENV:-production}
       APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
       APP_DEBUG: ${APP_DEBUG:-false}
-      APP_URL: http://weather-service
+      APP_URL: http://weather-service:8000
       APP_TIMEZONE: Asia/Jakarta
       LOG_CHANNEL: stack
       LOG_STACK: single
@@ -80,9 +82,9 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - weather-storage:/var/www/html/storage
+      - weather-storage:/app/storage
     healthcheck:
-      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/api/health') === false ? 1 : 0);"]
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/api/health') === false ? 1 : 0);"]
       interval: 10s
       timeout: 5s
       retries: 6
