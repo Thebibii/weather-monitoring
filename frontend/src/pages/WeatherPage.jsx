@@ -54,7 +54,7 @@ export default function WeatherPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { setTheme } = useOutletContext();
-  const { user, ready, preferredLocation, savePreferredLocation, refreshUnread } = useAuth();
+  const { user, ready, authError, preferredLocation, savePreferredLocation, refreshUnread } = useAuth();
   const explicitLocation = useMemo(() => locationFromParams(params), [params]);
   const location = explicitLocation
     || (ready ? (preferredLocation || DEFAULT_LOCATION) : null);
@@ -206,6 +206,10 @@ export default function WeatherPage() {
 
   function requireLogin(action) {
     if (user) return true;
+    if (authError) {
+      setError('Layanan akun sedang tidak tersedia. Sesi Anda tidak dihapus; coba lagi setelah layanan pulih.');
+      return false;
+    }
     sessionStorage.setItem(
       PENDING_ACTION_KEY,
       JSON.stringify({ action, location })

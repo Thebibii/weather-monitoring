@@ -1,8 +1,8 @@
 # Weather Monitoring & Subscription System
 UAS Microservices Architecture (RPL-MSA01) - Group C.
-> Status: skeleton dev. Fitur belum diimplementasikan; README ini akan
-> dilengkapi seiring pengerjaan (studi kasus, fitur, stack, arsitektur,
-> konfigurasi, cara menjalankan dan menguji).
+> Status: aplikasi dan stack Docker Compose sudah berjalan end to end.
+> README ini masih akan dilengkapi (studi kasus, fitur, arsitektur,
+> konfigurasi, dan dokumentasi API) sebelum pengumpulan.
 ## Rencana arsitektur
 | Komponen | Teknologi | Port dev lokal | Tanggung jawab |
 |---|---|---:|---|
@@ -73,3 +73,11 @@ project microservice sebelumnya: React di-build lalu dijalankan dengan
 `vite preview`, sedangkan Weather Service Laravel memakai PHP 8.2 dan
 `php artisan serve`. Browser tetap hanya berbicara ke API Gateway untuk
 seluruh akses service.
+
+## Pengujian dan simulasi kegagalan
+
+Simulasi kegagalan satu service (Subscription Service mati, Weather Service
+mati, dan event Redis Streams tertunda saat consumer mati) sudah dijalankan
+terhadap stack Docker Compose dan diperiksa dari sisi API maupun browser.
+Hasil, perintah reproduksi, dan keterbatasannya dicatat di
+[docs/failure-simulation.md](docs/failure-simulation.md).

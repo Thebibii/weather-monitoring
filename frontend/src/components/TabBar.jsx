@@ -16,8 +16,8 @@ const GUEST_TABS = [
 
 // Tab bar mobile mengikuti status login, sama seperti top bar.
 export default function TabBar() {
-  const { user, unread, ready } = useAuth();
-  const tabs = ready && user ? USER_TABS : GUEST_TABS;
+  const { user, unread, ready, authError } = useAuth();
+  const tabs = ready && (user || authError) ? USER_TABS : GUEST_TABS;
   return (
     <nav className="tabbar glass" aria-label="Navigasi utama">
       {tabs.map(({ to, label, icon: Icon, end }) => (

@@ -14,7 +14,8 @@ const LINKS = [
 // Top bar glass: menu aplikasi hanya muncul setelah login. Tamu hanya
 // melihat brand serta tombol Masuk dan Daftar.
 export default function TopBar() {
-  const { user, unread, ready } = useAuth();
+  const { user, unread, ready, authError } = useAuth();
+  const hasSession = Boolean(user || authError);
   const initials = user?.name
     ?.split(' ')
     .map((part) => part[0])
@@ -34,7 +35,7 @@ export default function TopBar() {
         </span>
       </Link>
 
-      {ready && user && (
+      {ready && hasSession && (
         <nav className="top-nav" aria-label="Navigasi utama">
           {LINKS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
@@ -53,11 +54,11 @@ export default function TopBar() {
         </nav>
       )}
 
-      {ready && (user ? (
+      {ready && (hasSession ? (
         <Link to="/profil" className="top-profile" aria-label="Profil">
-          <span className="top-user-name">{user.name}</span>
+          <span className="top-user-name">{user?.name || 'Akun'}</span>
           <Avatar className="top-avatar">
-            <AvatarFallback className="avatar-fallback">{initials}</AvatarFallback>
+            <AvatarFallback className="avatar-fallback">{initials || '?'}</AvatarFallback>
           </Avatar>
         </Link>
       ) : (

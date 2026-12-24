@@ -14,9 +14,23 @@ import './App.css';
 // Route privat: belum login diarahkan ke halaman masuk, lalu kembali
 // ke tujuan semula setelah berhasil.
 function ProtectedRoute({ children }) {
-  const { user, ready } = useAuth();
+  const { user, ready, authError, retrySession } = useAuth();
   const location = useLocation();
   if (!ready) return <p className="notice glass">Memeriksa sesi...</p>;
+  if (!user && authError) {
+    return (
+      <Card className="glass-card glass">
+        <h2>Layanan akun sedang tidak tersedia</h2>
+        <p className="empty">
+          Sesi Anda tidak dihapus. Cuaca publik tetap dapat dibuka, dan
+          halaman akun dapat dicoba lagi setelah layanan pulih.
+        </p>
+        <Button className="primary page-cta" onClick={retrySession}>
+          Coba lagi
+        </Button>
+      </Card>
+    );
+  }
   if (!user) {
     const next = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/login?next=${next}`} replace />;

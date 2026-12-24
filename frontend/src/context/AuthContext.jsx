@@ -17,6 +17,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [unread, setUnread] = useState(0);
   const [ready, setReady] = useState(false);
+  // Token ada tetapi layanan akun tidak menjawab: sesi belum tentu
+  // berakhir, jadi token tidak boleh dibuang seperti token kedaluwarsa.
+  const [authError, setAuthError] = useState('');
   // Tamu membaca preferensi browser; akun login menggantinya dengan
   // preferensi backend milik akun tersebut.
   const [preferredLocation, setPreferredLocation] = useState(
@@ -43,32 +46,46 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const restoreSession = useCallback(async () => {
+    if (!tokenStore.get()) {
+      setAuthError('');
+      setReady(true);
+      return;
+    }
+    try {
+      const body = await authApi.me();
+      setUser(body.data.user);
+      setAuthError('');
+      await loadAccountPreference();
+      refreshUnread();
+    } catch (err) {
+      setUser(null);
+      if (err.status === 401) {
+        // Hanya token yang benar-benar ditolak yang mengakhiri sesi.
+        tokenStore.clear();
+        setUnread(0);
+        setAuthError('');
+        setPreferredLocation(readGuestLocationPreference());
+      } else {
+        // 502/503/jaringan berarti layanan akun sedang tidak tersedia.
+        // Pertahankan token agar sesi pulih tanpa login ulang.
+        setAuthError(err.message || 'Layanan akun sedang tidak tersedia.');
+      }
+    } finally {
+      setReady(true);
+    }
+  }, [loadAccountPreference, refreshUnread]);
+
   useEffect(() => {
     setUnauthorizedHandler(() => {
       tokenStore.clear();
       setUser(null);
       setUnread(0);
+      setAuthError('');
       setPreferredLocation(readGuestLocationPreference());
     });
-    if (!tokenStore.get()) {
-      setReady(true);
-      return;
-    }
-    (async () => {
-      try {
-        const body = await authApi.me();
-        setUser(body.data.user);
-        await loadAccountPreference();
-      } catch {
-        tokenStore.clear();
-        setUser(null);
-        setPreferredLocation(readGuestLocationPreference());
-      } finally {
-        setReady(true);
-      }
-    })();
-    refreshUnread();
-  }, [refreshUnread, loadAccountPreference]);
+    restoreSession();
+  }, [restoreSession]);
 
   useEffect(() => {
     if (!user) return undefined;
@@ -87,6 +104,7 @@ export function AuthProvider({ children }) {
     const body = await authApi.login(payload);
     tokenStore.set(body.data.token);
     setUser(body.data.user);
+    setAuthError('');
     await loadAccountPreference();
     refreshUnread();
     return body.data.user;
@@ -96,6 +114,7 @@ export function AuthProvider({ children }) {
     const body = await authApi.register(payload);
     tokenStore.set(body.data.token);
     setUser(body.data.user);
+    setAuthError('');
     // Akun baru belum punya preferensi; kota tamu tidak diadopsi diam-diam.
     setPreferredLocation(null);
     refreshUnread();
@@ -107,6 +126,7 @@ export function AuthProvider({ children }) {
     tokenStore.clear();
     setUser(null);
     setUnread(0);
+    setAuthError('');
     setPreferredLocation(readGuestLocationPreference());
   }, []);
 
@@ -142,6 +162,8 @@ export function AuthProvider({ children }) {
       unread,
       setUnread,
       ready,
+      authError,
+      retrySession: restoreSession,
       preferredLocation,
       savePreferredLocation,
       login,
