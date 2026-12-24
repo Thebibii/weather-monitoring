@@ -1,4 +1,4 @@
-﻿# Weather Monitoring & Subscription System
+# Weather Monitoring & Subscription System
 UAS Microservices Architecture (RPL-MSA01) - Group C.
 > Status: skeleton dev. Fitur belum diimplementasikan; README ini akan
 > dilengkapi seiring pengerjaan (studi kasus, fitur, stack, arsitektur,
@@ -18,7 +18,7 @@ Keputusan yang sudah dikunci:
 - Fokus dev lokal di Windows dulu; Docker Compose untuk packaging/demo
   dikerjakan terakhir (Docker Engine ada di VM VirtualBox `ubuntu24-docker`).
 Catatan lingkungan dev lokal:
-- PostgreSQL lokal berjalan di port 5433.
+- PostgreSQL Laragon untuk dev lokal berjalan di port 5432.
 - MySQL dan Redis dari Laragon perlu dinyalakan saat mulai dipakai.
 - `npm` di PowerShell terblokir execution policy; gunakan `npm.cmd`.
 ## Urutan pengerjaan
@@ -30,3 +30,44 @@ Catatan lingkungan dev lokal:
 6. Frontend React disambungkan ke Gateway saja
 7. Resilience (timeout/retry/fallback) + structured logging
 8. Testing end-to-end, simulasi kegagalan, dokumentasi, Docker Compose
+
+## Menjalankan dengan Docker Compose
+
+Prasyarat: Docker Engine dan Docker Compose v2.
+
+1. Salin `.env.example` menjadi `.env`.
+2. Ganti `APP_KEY`, password database, dan `JWT_SECRET` dengan nilai acak
+   milik sendiri. Jangan commit `.env`.
+3. Jalankan seluruh stack:
+
+   ```bash
+   docker compose up -d --build --wait
+   ```
+
+4. Buka `http://127.0.0.1:5173`. API Gateway juga tersedia di
+   `http://127.0.0.1:8080`, sedangkan Weather Service, Subscription Service,
+   MySQL, PostgreSQL, dan Redis hanya berkomunikasi lewat network internal
+   Compose.
+5. Periksa status dan log:
+
+   ```bash
+   docker compose ps
+   docker compose logs -f
+   ```
+
+6. Hentikan stack tanpa menghapus data:
+
+   ```bash
+   docker compose down
+   ```
+
+Data MySQL, PostgreSQL, Redis Streams, dan storage Laravel disimpan di named
+volume Compose, sehingga akun, favorit, langganan, notifikasi, snapshot cuaca,
+dan event tetap ada setelah `docker compose down` lalu `up` lagi. Perintah
+`docker compose down -v` menghapus volume dan hanya dipakai untuk pengujian
+dari kondisi bersih.
+
+Frontend production memakai base API relatif `/api`; Nginx di container
+frontend mem-proxy permintaan tersebut ke API Gateway. Dengan begitu browser
+tidak perlu mengenal nama container dan frontend tetap hanya berbicara ke
+Gateway.
