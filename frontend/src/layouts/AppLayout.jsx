@@ -27,9 +27,23 @@ function readCachedTheme(identity, location) {
   }
 }
 
+const LAST_THEME_KEY = 'weather:last-sky-theme';
+
+function readLastTheme() {
+  try {
+    const theme = localStorage.getItem(LAST_THEME_KEY);
+    return THEMES.has(theme) ? theme : null;
+  } catch {
+    return null;
+  }
+}
+
 function writeCachedTheme(identity, location, theme) {
   try {
     sessionStorage.setItem(themeCacheKey(identity, location), theme);
+    // Tema terakhir dipakai sebagai warna awal render berikutnya agar
+    // refresh tidak berkedip dari tema bawaan ke tema cuaca sebenarnya.
+    localStorage.setItem(LAST_THEME_KEY, theme);
   } catch {
     // Cache tema hanya mencegah kedipan warna.
   }
@@ -44,6 +58,8 @@ export default function AppLayout() {
   const identity = user?.id || 'guest';
   const themeRequestId = useRef(0);
   const [theme, setThemeState] = useState(() => {
+    const last = readLastTheme();
+    if (last) return last;
     if (tokenStore.get()) return 'theme-night';
     const location = preferredLocation || DEFAULT_LOCATION;
     return readCachedTheme('guest', location) || 'theme-night';

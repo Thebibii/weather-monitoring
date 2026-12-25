@@ -4,6 +4,26 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Warnai latar sebelum bundle React termuat, memakai tema terakhir,
+      // agar refresh tidak berkedip dari warna bawaan.
+      (function () {
+        var gradients = {
+          'theme-clear': 'linear-gradient(180deg,#1c6dd9 0%,#3d9be9 42%,#8fd0f5 78%,#cdeffd 100%)',
+          'theme-cloudy': 'linear-gradient(180deg,#31597f 0%,#5d84a8 45%,#93b4cc 100%)',
+          'theme-rain': 'linear-gradient(180deg,#263f57 0%,#425f79 48%,#6d8aa3 100%)',
+          'theme-storm': 'linear-gradient(180deg,#17263d 0%,#2d405c 52%,#4c6076 100%)',
+          'theme-fog': 'linear-gradient(180deg,#5d7285 0%,#8499aa 52%,#b3c2cc 100%)',
+          'theme-night': 'linear-gradient(180deg,#050d24 0%,#10264d 48%,#274b7d 100%)'
+        };
+        try {
+          var theme = localStorage.getItem('weather:last-sky-theme');
+          if (gradients[theme]) {
+            document.documentElement.style.background = gradients[theme];
+          }
+        } catch (e) { /* abaikan */ }
+      })();
+    </script>
     <title>Cuaca — Weather Monitoring &amp; Subscription</title>
   </head>
   <body>
